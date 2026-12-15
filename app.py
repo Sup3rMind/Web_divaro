@@ -21,7 +21,7 @@ from SmartApi import SmartConnect
 from SmartApi.smartWebSocketV2 import SmartWebSocketV2
 
 # =========================================================
-# 1. PAGE CONFIG & VISIONOS LIQUID GLASS THEME
+# 1. PAGE CONFIG & HIGH-CONTRAST VISIONOS LIQUID GLASS CSS
 # =========================================================
 st.set_page_config(
     page_title="NG Dual Terminal · VisionOS",
@@ -34,27 +34,26 @@ st.markdown(
     """
     <style>
         :root {
-            --glass-bg: rgba(20, 24, 34, 0.56);
-            --glass-bg-strong: rgba(15, 19, 28, 0.72);
-            --glass-inner: rgba(255, 255, 255, 0.045);
-            --glass-border: rgba(255, 255, 255, 0.13);
-            --glass-border-top: rgba(255, 255, 255, 0.24);
-            --accent-cyan: #5CE1E6;
-            --accent-green: #30D158;
-            --accent-red: #FF453A;
-            --accent-gold: #FFD60A;
-            --text-primary: rgba(255, 255, 255, 0.94);
-            --text-muted: rgba(235, 235, 245, 0.55);
+            --glass-bg: rgba(18, 24, 38, 0.68);
+            --glass-border: rgba(255, 255, 255, 0.16);
+            --glass-border-top: rgba(255, 255, 255, 0.28);
+            --accent-cyan: #64E8FF;
+            --accent-green: #34E86C;
+            --accent-red: #FF554A;
+            --accent-gold: #FFD84D;
+            --text-primary: #FFFFFF;
+            --text-secondary: #D4DCEB;
+            --text-muted: #A6B3C9;
         }
 
         html, body, .stApp {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
-            color: var(--text-primary);
+            color: var(--text-primary) !important;
             background:
-                radial-gradient(circle at 14% 12%, rgba(46, 134, 222, 0.22) 0%, transparent 42%),
-                radial-gradient(circle at 86% 18%, rgba(0, 210, 211, 0.16) 0%, transparent 40%),
-                radial-gradient(circle at 50% 92%, rgba(95, 39, 205, 0.18) 0%, transparent 48%),
-                linear-gradient(160deg, #05070C 0%, #0A0F1A 52%, #060911 100%) !important;
+                radial-gradient(circle at 14% 12%, rgba(46, 134, 222, 0.24) 0%, transparent 42%),
+                radial-gradient(circle at 86% 18%, rgba(0, 210, 211, 0.17) 0%, transparent 40%),
+                radial-gradient(circle at 50% 92%, rgba(95, 39, 205, 0.20) 0%, transparent 48%),
+                linear-gradient(160deg, #05080F 0%, #0B1120 52%, #060A14 100%) !important;
             background-attachment: fixed !important;
         }
 
@@ -70,18 +69,27 @@ st.markdown(
             max-width: 100% !important;
         }
 
-        /* --- SIDEBAR GLASS --- */
+        /* --- SIDEBAR GLASS & HIGH-CONTRAST TEXT --- */
         section[data-testid="stSidebar"] {
-            background: rgba(12, 16, 25, 0.88) !important;
+            background: rgba(11, 16, 28, 0.94) !important;
             backdrop-filter: blur(28px) saturate(160%) !important;
             -webkit-backdrop-filter: blur(28px) saturate(160%) !important;
             border-right: 1px solid var(--glass-border) !important;
         }
+        section[data-testid="stSidebar"] * {
+            color: #FFFFFF !important;
+        }
+        section[data-testid="stSidebar"] input {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
+            border-radius: 10px !important;
+        }
 
-        /* --- BUTTONS (FIX WHITE BLANK BOX & INVISIBLE ICON) --- */
+        /* --- BUTTONS (CRISP HIGH CONTRAST) --- */
         div[data-testid="stButton"] > button {
             border-radius: 999px !important;
-            font-weight: 600 !important;
+            font-weight: 700 !important;
             font-size: 12px !important;
             letter-spacing: 0.3px !important;
             height: 38px !important;
@@ -89,13 +97,14 @@ st.markdown(
             transition: all 0.2s ease !important;
             backdrop-filter: blur(18px) saturate(160%) !important;
             -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
+            color: #FFFFFF !important;
         }
 
         div[data-testid="stButton"] > button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(48, 209, 88, 0.88), rgba(10, 132, 255, 0.88)) !important;
+            background: linear-gradient(135deg, rgba(48, 209, 88, 0.92), rgba(10, 132, 255, 0.92)) !important;
             color: #FFFFFF !important;
-            border: 1px solid rgba(255, 255, 255, 0.28) !important;
-            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+            border: 1px solid rgba(255, 255, 255, 0.34) !important;
+            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
         }
         div[data-testid="stButton"] > button[kind="primary"]:hover {
             filter: brightness(1.1);
@@ -103,55 +112,63 @@ st.markdown(
         }
 
         div[data-testid="stButton"] > button[kind="secondary"] {
-            background: rgba(255, 255, 255, 0.08) !important;
-            color: rgba(255, 255, 255, 0.94) !important;
-            border: 1px solid rgba(255, 255, 255, 0.18) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+            background: rgba(255, 255, 255, 0.13) !important;
+            color: #FFFFFF !important;
+            border: 1px solid rgba(255, 255, 255, 0.26) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.20) !important;
         }
         div[data-testid="stButton"] > button[kind="secondary"]:hover {
-            background: rgba(255, 255, 255, 0.16) !important;
-            border-color: rgba(255, 255, 255, 0.32) !important;
+            background: rgba(255, 255, 255, 0.22) !important;
+            border-color: rgba(255, 255, 255, 0.42) !important;
             color: #FFFFFF !important;
         }
         div[data-testid="stButton"] > button:disabled {
-            background: rgba(255, 255, 255, 0.04) !important;
-            color: rgba(255, 255, 255, 0.32) !important;
-            border: 1px solid rgba(255, 255, 255, 0.08) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+            color: rgba(255, 255, 255, 0.42) !important;
+            border: 1px solid rgba(255, 255, 255, 0.10) !important;
             box-shadow: none !important;
         }
 
         /* --- SELECTBOX LIQUID GLASS --- */
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-            background: rgba(255, 255, 255, 0.07) !important;
+            background: rgba(255, 255, 255, 0.10) !important;
             backdrop-filter: blur(18px) saturate(160%) !important;
             -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
-            border: 1px solid rgba(255, 255, 255, 0.18) !important;
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
             border-radius: 12px !important;
             color: #FFFFFF !important;
             min-height: 38px !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
             color: #FFFFFF !important;
             fill: #FFFFFF !important;
             font-weight: 600 !important;
-            font-size: 12px !important;
+            font-size: 12.5px !important;
         }
+        div[data-baseweb="popover"],
         div[data-baseweb="popover"] ul[role="listbox"] {
-            background: rgba(16, 21, 32, 0.96) !important;
-            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            background: #101726 !important;
+            border: 1px solid rgba(255, 255, 255, 0.22) !important;
             border-radius: 12px !important;
         }
         div[data-baseweb="popover"] li[role="option"] {
             color: #FFFFFF !important;
+            background: #101726 !important;
             font-size: 12px !important;
+        }
+        div[data-baseweb="popover"] li[role="option"]:hover,
+        div[data-baseweb="popover"] li[aria-selected="true"] {
+            background: rgba(100, 232, 255, 0.18) !important;
+            color: #FFFFFF !important;
         }
 
         /* --- VISIONOS SEGMENTED PILL TABS --- */
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-            background: rgba(255, 255, 255, 0.055);
-            border: 1px solid rgba(255, 255, 255, 0.10);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             border-radius: 999px;
             padding: 3px;
             gap: 4px;
@@ -162,33 +179,23 @@ st.markdown(
         }
         div[data-testid="stTabs"] button[data-baseweb="tab"] {
             border-radius: 999px !important;
-            padding: 4px 12px !important;
-            height: 28px !important;
+            padding: 4px 13px !important;
+            height: 29px !important;
             font-size: 11px !important;
-            font-weight: 600 !important;
-            color: rgba(255, 255, 255, 0.62) !important;
+            font-weight: 700 !important;
+            color: #CBD5E1 !important;
             background: transparent !important;
             border: none !important;
         }
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-            background: rgba(255, 255, 255, 0.16) !important;
+            background: rgba(255, 255, 255, 0.22) !important;
             color: #FFFFFF !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 2px 8px rgba(0, 0, 0, 0.25) !important;
-        }
-
-        /* --- TEXT AREA GLASS (LOGS) --- */
-        div[data-testid="stTextArea"] textarea {
-            background: rgba(8, 11, 18, 0.65) !important;
-            color: #8BE9FD !important;
-            border: 1px solid rgba(255, 255, 255, 0.11) !important;
-            border-radius: 12px !important;
-            font-family: "SF Mono", "JetBrains Mono", Consolas, monospace !important;
-            font-size: 11px !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 2px 8px rgba(0, 0, 0, 0.28) !important;
         }
 
         /* --- CUSTOM GLASS COMPONENTS --- */
         .vg-topbar-shell {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.085), rgba(255, 255, 255, 0.03));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
             backdrop-filter: blur(26px) saturate(180%);
             -webkit-backdrop-filter: blur(26px) saturate(180%);
             border: 1px solid var(--glass-border);
@@ -196,7 +203,7 @@ st.markdown(
             border-radius: 18px;
             padding: 8px 14px;
             margin-bottom: 10px;
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.20);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -220,16 +227,16 @@ st.markdown(
         }
         .vg-pill {
             font-size: 10.5px;
-            font-weight: 600;
-            padding: 3px 9px;
+            font-weight: 700;
+            padding: 3px 10px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            color: rgba(255, 255, 255, 0.85);
+            background: rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #FFFFFF;
             font-variant-numeric: tabular-nums;
         }
         .vg-card-title {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.035));
             backdrop-filter: blur(22px) saturate(170%);
             -webkit-backdrop-filter: blur(22px) saturate(170%);
             border: 1px solid var(--glass-border);
@@ -240,7 +247,7 @@ st.markdown(
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .vg-card-name {
             font-size: 12px;
@@ -250,36 +257,36 @@ st.markdown(
         }
         .vg-card-sub {
             font-size: 10.5px;
-            font-weight: 600;
+            font-weight: 700;
             color: var(--accent-cyan);
             font-variant-numeric: tabular-nums;
         }
 
         /* --- V19 GLASS ELEMENTS --- */
         .vg-price-hub {
-            background: linear-gradient(160deg, rgba(255, 255, 255, 0.08), rgba(14, 19, 30, 0.55));
+            background: linear-gradient(160deg, rgba(255, 255, 255, 0.09), rgba(14, 19, 32, 0.68));
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(92, 225, 230, 0.32);
-            border-top-color: rgba(255, 255, 255, 0.28);
+            border: 1px solid rgba(100, 232, 255, 0.38);
+            border-top-color: rgba(255, 255, 255, 0.30);
             border-radius: 18px;
             padding: 10px 12px;
             text-align: center;
             margin-bottom: 8px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.20);
         }
         .vg-ltp {
             font-size: 32px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: -0.5px;
-            color: #64E8FF;
+            color: #70EEFF;
             line-height: 1.05;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 18px rgba(100, 232, 255, 0.28);
+            text-shadow: 0 0 18px rgba(100, 232, 255, 0.32);
         }
         .vg-vwap {
-            font-size: 12px;
-            font-weight: 600;
+            font-size: 12.5px;
+            font-weight: 700;
             color: var(--accent-gold);
             margin-top: 3px;
             font-variant-numeric: tabular-nums;
@@ -304,12 +311,12 @@ st.markdown(
         }
         .vg-flow-track {
             flex: 1;
-            height: 7px;
+            height: 8px;
             border-radius: 999px;
-            background: linear-gradient(90deg, rgba(255, 69, 58, 0.38), rgba(255, 255, 255, 0.14), rgba(48, 209, 88, 0.38));
+            background: rgba(255, 255, 255, 0.14);
             overflow: hidden;
             position: relative;
-            border: 1px solid rgba(255, 255, 255, 0.10);
+            border: 1px solid rgba(255, 255, 255, 0.16);
         }
         .vg-flow-fill {
             height: 100%;
@@ -317,9 +324,9 @@ st.markdown(
             transition: width 0.25s ease;
         }
         .vg-warn {
-            background: rgba(255, 255, 255, 0.045);
+            background: rgba(255, 255, 255, 0.07);
             backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 12px;
             padding: 5px 8px;
             text-align: center;
@@ -340,10 +347,11 @@ st.markdown(
             padding: 8px 10px;
             font-family: "SF Mono", Consolas, monospace;
             font-size: 10.5px;
+            font-weight: 600;
             margin-bottom: 7px;
         }
         .vg-sig-hub {
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.06), rgba(10, 14, 22, 0.72));
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(10, 14, 24, 0.78));
             backdrop-filter: blur(22px);
             -webkit-backdrop-filter: blur(22px);
             border-width: 1.5px;
@@ -352,30 +360,45 @@ st.markdown(
             padding: 11px 8px;
             text-align: center;
             font-size: 14px;
-            font-weight: 700;
+            font-weight: 800;
             letter-spacing: 0.4px;
-            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
         .vg-matrix-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.12);
             padding: 4px 10px;
             margin-bottom: 4px;
             border-radius: 10px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 11px;
+            font-size: 11.5px;
             font-variant-numeric: tabular-nums;
         }
         .vg-news-card {
             background: var(--glass-bg);
             backdrop-filter: blur(20px);
-            border: 1px solid rgba(110, 130, 255, 0.28);
+            border: 1px solid rgba(120, 150, 255, 0.36);
             border-radius: 14px;
             padding: 9px 11px;
             margin-bottom: 7px;
+        }
+        /* --- PURE WHITE HIGH-CONTRAST LOG BOX --- */
+        .vg-log-box {
+            background: rgba(8, 12, 22, 0.84);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 14px;
+            padding: 9px 11px;
+            height: 185px;
+            overflow-y: auto;
+            font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
+            font-size: 11px;
+            line-height: 1.5;
+            color: #FFFFFF;
+            white-space: pre-wrap;
+            word-break: break-word;
         }
 
         /* --- SUPERNOVA V3 GLASS ELEMENTS --- */
@@ -383,32 +406,32 @@ st.markdown(
             display: grid;
             grid-template-columns: repeat(5, 1fr);
             gap: 6px;
-            background: linear-gradient(145deg, rgba(255, 255, 255, 0.08), rgba(14, 19, 30, 0.58));
+            background: linear-gradient(145deg, rgba(255, 255, 255, 0.09), rgba(14, 19, 32, 0.70));
             backdrop-filter: blur(24px) saturate(180%);
             -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid rgba(92, 225, 230, 0.28);
-            border-top-color: rgba(255, 255, 255, 0.24);
+            border: 1px solid rgba(100, 232, 255, 0.34);
+            border-top-color: rgba(255, 255, 255, 0.28);
             border-radius: 18px;
             padding: 8px 6px;
             margin-bottom: 8px;
             text-align: center;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .sn-blk-cell {
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.055);
+            border: 1px solid rgba(255, 255, 255, 0.11);
             border-radius: 12px;
             padding: 5px 4px;
         }
         .sn-blk-title {
-            font-size: 9px;
-            color: var(--text-muted);
+            font-size: 9.5px;
+            color: #CBD5E1;
             font-weight: 700;
             letter-spacing: 0.5px;
         }
         .sn-blk-val {
             font-size: 13.5px;
-            font-weight: 700;
+            font-weight: 800;
             line-height: 1.25;
             margin: 2px 0;
             font-variant-numeric: tabular-nums;
@@ -428,8 +451,8 @@ st.markdown(
             border-radius: 18px;
             padding: 10px 12px;
             font-size: 11px;
-            color: var(--text-primary);
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            color: #FFFFFF;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
         .sn-depth-tbl {
             width: 100%;
@@ -440,16 +463,17 @@ st.markdown(
             font-variant-numeric: tabular-nums;
         }
         .sn-depth-tbl th {
-            color: var(--text-muted);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            color: #CBD5E1;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.16);
             padding: 3px 2px;
-            font-weight: 600;
+            font-weight: 700;
         }
         .sn-depth-tbl td {
             padding: 2.5px 2px;
+            font-weight: 600;
         }
         .sn-glass-footer {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.065), rgba(14, 18, 28, 0.62));
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08), rgba(14, 18, 30, 0.72));
             backdrop-filter: blur(20px);
             -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--glass-border);
@@ -461,7 +485,8 @@ st.markdown(
             align-items: center;
             gap: 8px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10px;
+            font-size: 10.5px;
+            font-weight: 600;
             flex-wrap: wrap;
         }
     </style>
@@ -514,17 +539,8 @@ class NGEngineV19:
     def __init__(self):
         self.lock = threading.RLock()
 
-        self.smartApi = None
-        self.sws = None
-        self.jwt_token = None
-        self.feed_token = None
         self.ng_dynamic_token = None
         self.ng_symbol = "SELECT CONTRACT"
-
-        self.api_key = ""
-        self.client_code = ""
-        self.password = ""
-        self.totp_secret = ""
 
         self.current_ltp = 0.0
         self.vwap = 0.0
@@ -546,8 +562,8 @@ class NGEngineV19:
         self.warning_dir = "NONE"
         self.last_logged_sig = ""
 
-        self.raw_sig = "FETCHING DATA..."
-        self.raw_col = "#777777"
+        self.raw_sig = "STANDBY"
+        self.raw_col = "#CBD5E1"
         self.cond_vwap_ok = False
         self.cond_mom = False
         self.cond_zone = False
@@ -564,10 +580,10 @@ class NGEngineV19:
 
         self.news_title = "Fetching latest NG updates..."
         self.news_impact = "WAIT"
-        self.news_color = "#888888"
+        self.news_color = "#CBD5E1"
         self.news_time = "--:--:--"
 
-        self.write_log("V19 NG Web Engine Initializing...")
+        self.write_log("V19 NG Web Engine Ready.")
         threading.Thread(target=self.live_news_scheduler, daemon=True).start()
 
     def write_log(self, message: str):
@@ -605,14 +621,14 @@ class NGEngineV19:
 
                     if "eia" in title_lower or "storage" in title_lower:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH INVENTORY", "#5CE1E6"
+                            impact, color = "[+] BULLISH INVENTORY", "#64E8FF"
                         else:
-                            impact, color = "[-] BEARISH INVENTORY", "#5CE1E6"
+                            impact, color = "[-] BEARISH INVENTORY", "#64E8FF"
                     else:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH", "#30D158"
+                            impact, color = "[+] BULLISH", "#34E86C"
                         elif br_score > b_score:
-                            impact, color = "[-] BEARISH", "#FF453A"
+                            impact, color = "[-] BEARISH", "#FF554A"
                         else:
                             impact, color = "[=] NEUTRAL", "#FFFFFF"
 
@@ -626,162 +642,95 @@ class NGEngineV19:
                 pass
             time.sleep(120)
 
-    def activate_system(
-        self, token: str, symbol: str, api_key: str, client_code: str, password: str, totp_secret: str
-    ):
+    def init_with_session(self, smart_api, token: str, symbol: str):
         with self.lock:
-            if self.is_connecting or self.system_live:
-                return
-            if not token:
-                self.write_log("Token not ready yet. Wait.")
-                return
-            missing = [
-                name for name, val in [
-                    ("API_KEY", api_key),
-                    ("CLIENT_CODE", client_code),
-                    ("PASSWORD", password),
-                    ("TOTP_SECRET", totp_secret),
-                ]
-                if not val
-            ]
-            if missing:
-                self.write_log(f"Missing credentials: {', '.join(missing)}")
-                return
             self.ng_dynamic_token = str(token)
             self.ng_symbol = str(symbol or "NATURALGAS")
-            self.api_key = api_key
-            self.client_code = client_code
-            self.password = password
-            self.totp_secret = totp_secret
-            self.is_connecting = True
-
-        self.write_log(f"Active NG Token Set: {self.ng_dynamic_token} ({self.ng_symbol})")
-        threading.Thread(
-            target=self.system_init_thread,
-            args=(api_key, client_code, password, totp_secret),
-            daemon=True,
-        ).start()
-
-    def stop_system(self):
-        with self.lock:
-            self.system_live = False
-            self.is_connecting = False
-            self.raw_sig = "SYSTEM STOPPED"
-            self.raw_col = "#888888"
-            sws_ref = self.sws
-            self.sws = None
-        if sws_ref is not None:
-            try:
-                sws_ref.close_connection()
-            except Exception:
-                pass
-        self.write_log("V19 NG Engine Stopped.")
-
-    def reconnect_system(self):
-        if not self.ng_dynamic_token:
-            return
-        self.write_log("Reconnecting V19 Engine...")
-        threading.Thread(target=self._bg_reconnect, daemon=True).start()
-
-    def _bg_reconnect(self):
-        self.stop_system()
-        time.sleep(0.5)
-        with self.lock:
             self.candles.clear()
             self.curr_candle = {"O": 0.0, "H": 0.0, "L": 0.0, "C": 0.0}
             self.candle_start_time = 0.0
             self.active_zone = None
-            self.is_connecting = True
-        self.system_init_thread(self.api_key, self.client_code, self.password, self.totp_secret)
 
-    def system_init_thread(self, api_key: str, client_code: str, password: str, totp_secret: str):
+        self.write_log(f"Active NG Token Set: {self.ng_dynamic_token} ({self.ng_symbol})")
+        self.write_log("Calculating Auto-Matrix Levels...")
+
+        ist_now = now_ist()
+        last_day = ist_now - datetime.timedelta(days=1)
+        if last_day.weekday() == 6:
+            last_day = last_day - datetime.timedelta(days=2)
+        elif last_day.weekday() == 5:
+            last_day = last_day - datetime.timedelta(days=1)
+
+        lookback_start = last_day - datetime.timedelta(days=3)
+        from_date = lookback_start.strftime("%Y-%m-%d 00:00")
+        to_date = last_day.strftime("%Y-%m-%d 23:59")
+
+        historic_param = {
+            "exchange": EXCHANGE,
+            "symboltoken": self.ng_dynamic_token,
+            "interval": "ONE_DAY",
+            "fromdate": from_date,
+            "todate": to_date,
+        }
+
         try:
-            self.write_log("Authenticating Angel One SmartAPI...")
-            self.smartApi = SmartConnect(api_key=api_key)
-            clean_secret = totp_secret.replace(" ", "").strip().upper()
-            totp = pyotp.TOTP(clean_secret).now()
-            data = self.smartApi.generateSession(client_code, password, totp)
+            hist_data = smart_api.getCandleData(historic_param)
+            if hist_data and hist_data.get("status") and hist_data.get("data"):
+                last_candle = hist_data["data"][-1]
+                y_high, y_low, y_close = float(last_candle[2]), float(last_candle[3]), float(last_candle[4])
 
-            if not data or data.get("status") is False:
-                err_msg = data.get("message", "Login Failed") if isinstance(data, dict) else "Login Failed"
-                self.write_log(f"Login Failed: {err_msg}")
+                pp = (y_high + y_low + y_close) / 3.0
+                range_val = y_high - y_low
+                levels = {
+                    "R4": round(pp + (range_val * 3), 1),
+                    "R3": round(y_high + 2 * (pp - y_low), 1),
+                    "R2": round(pp + range_val, 1),
+                    "R1": round((2 * pp) - y_low, 1),
+                    "PIV": round(pp, 1),
+                    "S1": round((2 * pp) - y_high, 1),
+                    "S2": round(pp - range_val, 1),
+                    "S3": round(y_low - 2 * (y_high - pp), 1),
+                    "S4": round(pp - (range_val * 3), 1),
+                    "PDH": y_high,
+                    "PDC": y_close,
+                    "PDL": y_low,
+                }
                 with self.lock:
-                    self.is_connecting = False
-                return
-
-            self.jwt_token = data["data"]["jwtToken"]
-            self.feed_token = self.smartApi.getfeedToken()
-
-            self.write_log("Calculating Auto-Matrix Levels...")
-            ist_now = now_ist()
-            last_day = ist_now - datetime.timedelta(days=1)
-            if last_day.weekday() == 6:
-                last_day = last_day - datetime.timedelta(days=2)
-            elif last_day.weekday() == 5:
-                last_day = last_day - datetime.timedelta(days=1)
-
-            lookback_start = last_day - datetime.timedelta(days=3)
-            from_date = lookback_start.strftime("%Y-%m-%d 00:00")
-            to_date = last_day.strftime("%Y-%m-%d 23:59")
-
-            historic_param = {
-                "exchange": EXCHANGE,
-                "symboltoken": self.ng_dynamic_token,
-                "interval": "ONE_DAY",
-                "fromdate": from_date,
-                "todate": to_date,
-            }
-
-            try:
-                hist_data = self.smartApi.getCandleData(historic_param)
-                if hist_data and hist_data.get("status") and hist_data.get("data"):
-                    last_candle = hist_data["data"][-1]
-                    y_high, y_low, y_close = float(last_candle[2]), float(last_candle[3]), float(last_candle[4])
-
-                    pp = (y_high + y_low + y_close) / 3.0
-                    range_val = y_high - y_low
-                    levels = {
-                        "R4": round(pp + (range_val * 3), 1),
-                        "R3": round(y_high + 2 * (pp - y_low), 1),
-                        "R2": round(pp + range_val, 1),
-                        "R1": round((2 * pp) - y_low, 1),
-                        "PIV": round(pp, 1),
-                        "S1": round((2 * pp) - y_high, 1),
-                        "S2": round(pp - range_val, 1),
-                        "S3": round(y_low - 2 * (y_high - pp), 1),
-                        "S4": round(pp - (range_val * 3), 1),
-                        "PDH": y_high,
-                        "PDC": y_close,
-                        "PDL": y_low,
-                    }
-                    with self.lock:
-                        self.all_levels = levels
-                    self.write_log(f"Matrix Ready: H:{y_high} L:{y_low} C:{y_close}")
-                else:
-                    raise ValueError("No Historic Data")
-            except Exception:
-                self.write_log("Matrix API Error, using defaults.")
-                with self.lock:
-                    self.all_levels = {"PIV": 250.0, "R1": 255.0, "S1": 245.0}
-
+                    self.all_levels = levels
+                self.write_log(f"Matrix Ready: H:{y_high} L:{y_low} C:{y_close}")
+            else:
+                raise ValueError("No Historic Data")
+        except Exception:
+            self.write_log("Matrix API Error, using defaults.")
             with self.lock:
-                self.system_live = True
-                self.is_connecting = False
-                self.raw_sig = "TRACKING TREND"
-                self.raw_col = "#777777"
+                self.all_levels = {"PIV": 250.0, "R1": 255.0, "S1": 245.0}
 
-            threading.Thread(
-                target=self.start_ws,
-                args=(api_key, client_code),
-                daemon=True,
-            ).start()
-            self.write_log("V19 NG Engine Live.")
+        with self.lock:
+            self.system_live = True
+            self.is_connecting = False
+            self.raw_sig = "TRACKING TREND"
+            self.raw_col = "#CBD5E1"
+        self.write_log("V19 NG Engine Live (Shared Feed).")
 
-        except Exception as e:
-            self.write_log(f"Init Error: {e}")
-            with self.lock:
-                self.is_connecting = False
-                self.system_live = False
+    def mark_stopped(self):
+        with self.lock:
+            self.system_live = False
+            self.is_connecting = False
+            self.raw_sig = "SYSTEM STOPPED"
+            self.raw_col = "#CBD5E1"
+        self.write_log("V19 NG Engine Stopped.")
+
+    def on_ws_tick(self, msg: dict):
+        if not self.system_live or not isinstance(msg, dict) or "last_traded_price" not in msg:
+            return
+        ltp_raw = msg.get("last_traded_price", 0)
+        if not ltp_raw or ltp_raw <= 0:
+            return
+        ltp = float(ltp_raw) / 100.0
+        tbq = float(msg.get("total_buy_quantity", 0) or 0)
+        tsq = float(msg.get("total_sell_quantity", 0) or 0)
+        avg_price = float(msg.get("average_traded_price", 0) or 0) / 100.0
+        self.update_v19_logic(ltp, avg_price, tbq, tsq)
 
     def build_candle(self, ltp: float):
         curr_time = time.time()
@@ -897,17 +846,17 @@ class NGEngineV19:
                     cond_atr = True
                     signal_dir = "SELL"
 
-            raw_sig, raw_col = "TRACKING TREND", "#777777"
+            raw_sig, raw_col = "TRACKING TREND", "#CBD5E1"
             if cond_zone and cond_atr and cond_mom:
                 if signal_dir == "BUY" and cond_vwap_buy:
-                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#30D158"
+                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#34E86C"
                 elif signal_dir == "SELL" and cond_vwap_sell:
-                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#FF453A"
+                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#FF554A"
             elif cond_zone and cond_pre_atr and self.early_warning_active:
                 if signal_dir == "BUY":
-                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#5CE1E6"
+                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#64E8FF"
                 elif signal_dir == "SELL":
-                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#FF9F0A"
+                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#FFA726"
 
             self.cond_vwap_ok = cond_vwap_buy or cond_vwap_sell
             self.cond_mom = cond_mom
@@ -922,40 +871,6 @@ class NGEngineV19:
                 self.signal_seq += 1
                 self.last_spoken_text = raw_sig.split("(")[0].strip()
                 self.write_log(raw_sig)
-
-    def start_ws(self, api_key: str, client_code: str):
-        while self.system_live:
-            try:
-                sws = SmartWebSocketV2(self.jwt_token, api_key, client_code, self.feed_token)
-                with self.lock:
-                    self.sws = sws
-
-                def on_data(wsapp, msg):
-                    if isinstance(msg, dict) and "last_traded_price" in msg:
-                        ltp = float(msg["last_traded_price"]) / 100.0
-                        tbq = float(msg.get("total_buy_quantity", 0) or 0)
-                        tsq = float(msg.get("total_sell_quantity", 0) or 0)
-                        avg_price = float(msg.get("average_traded_price", 0) or 0) / 100.0
-                        self.update_v19_logic(ltp, avg_price, tbq, tsq)
-
-                def on_open(wsapp):
-                    sws.subscribe("v19_ng", 3, [{"exchangeType": 5, "tokens": [self.ng_dynamic_token]}])
-
-                def on_error(wsapp, error):
-                    if self.system_live:
-                        self.write_log(f"WS Reconnecting: {error}")
-
-                def on_close(wsapp):
-                    pass
-
-                sws.on_open = on_open
-                sws.on_data = on_data
-                sws.on_error = on_error
-                sws.on_close = on_close
-                sws.connect()
-            except Exception:
-                if self.system_live:
-                    time.sleep(2)
 
     def get_snapshot(self) -> dict:
         with self.lock:
@@ -996,22 +911,12 @@ class NGEngineV19:
 class SuperNovaV3Engine:
     def __init__(self):
         self.ui_lock = threading.RLock()
-        self.smartApi = None
         self.jwt_token = None
-        self.feed_token = None
-        self.DYNAMIC_TOKEN = None
-        self.expiry_date = None
-        self.running = True
-
         self.api_key = get_secret("API_KEY")
-        self.client_code = get_secret("CLIENT_CODE")
-        self.password = get_secret("PASSWORD")
-        self.totp_secret = get_secret("TOTP_SECRET")
+        self.DYNAMIC_TOKEN = None
+        self.running = True
         self.eia_api_key = get_secret("EIA_API_KEY")
-
-        self.sws = None
-        self.ws_thread = None
-        self.init_lock = threading.Lock()
+        self.on_reconnect_request = None
 
         # --- TIER 1 UPGRADES (EXACT) ---
         self.last_tick_ts = 0.0
@@ -1106,14 +1011,14 @@ class SuperNovaV3Engine:
         self.system_live = False
         self.is_connecting = False
 
-        # UI State Snapshot Fields
+        # UI State Snapshot Fields (High Contrast)
         self.ui_sys_msg = "READY"
-        self.ui_sys_col = "#777777"
+        self.ui_sys_col = "#CBD5E1"
         self.ui_global_txt = "GL: INIT..."
-        self.ui_global_col = "#777777"
+        self.ui_global_col = "#CBD5E1"
         self.ui_news_txt = "Fetch News..."
         self.ui_news_col = "#FFFFFF"
-        self.ui_macro_html = "<div style='text-align:center;color:rgba(255,255,255,0.45);padding:14px;'>Fetching Macro Feeds & Official EIA Data...</div>"
+        self.ui_macro_html = "<div style='text-align:center;color:#CBD5E1;padding:14px;'>Fetching Macro Feeds & Official EIA Data...</div>"
         self.ui_data = None
 
         threading.Thread(target=self.data_logger_worker, daemon=True).start()
@@ -1132,6 +1037,163 @@ class SuperNovaV3Engine:
         with self.ui_lock:
             self.ui_sys_msg = text
             self.ui_sys_col = color
+
+    def init_with_session(self, api_key: str, jwt_token: str, token: str, label: str):
+        with self.ui_lock:
+            self.api_key = api_key
+            self.jwt_token = jwt_token
+            self.DYNAMIC_TOKEN = str(token)
+            self.selected_label = label
+            self.trade_symbol = self.symbol_by_token.get(str(token))
+            self.pivots_ready = False
+            self.pivot_error = ""
+
+        with self.tick_lock:
+            self.live_market_state.clear()
+            self.accumulated_vol = 0
+            self.real_data_received = False
+            self.tick_history.clear()
+            self.candles.clear()
+            self.cvd_history.clear()
+            self.last_client_ltp = 0.0
+            self.cvd_tick_sign = 0
+            self.data_stale = False
+            self.last_tick_ts = 0.0
+
+        self.fetch_pivots()
+        with self.ui_lock:
+            self.system_live = True
+            self.is_connecting = False
+        self._emit_sys("TRACK TREND", "#CBD5E1")
+
+    def mark_stopped(self):
+        with self.ui_lock:
+            self.system_live = False
+            self.is_connecting = False
+        self._emit_sys("STOPPED", "#CBD5E1")
+
+    def on_ws_tick(self, msg: dict):
+        if not self.system_live:
+            return
+        try:
+            if isinstance(msg, dict) and "last_traded_price" in msg:
+                ltp_raw = msg.get("last_traded_price", 0)
+                if not ltp_raw or ltp_raw <= 0:
+                    return
+                with self.tick_lock:
+                    self.live_market_state.update(msg)
+                    self.accumulated_vol += msg.get("last_traded_quantity", 1) or 1
+                self.last_tick_ts = time.time()
+                self.tick_event.set()
+        except Exception:
+            log_sn_error("WebSocket On_Data")
+
+    def fetch_pivots(self):
+        try:
+            _parts = self.selected_label.strip().split()
+            symbol = self.trade_symbol or (f"NATURALGAS{_parts[-1]}" if len(_parts) >= 2 else "")
+            if not symbol:
+                raise ValueError("contract symbol not available yet")
+
+            url = "https://apiconnect.angelone.in/rest/secure/angelbroking/order/v1/getLtpData"
+            headers = {
+                "Authorization": f"Bearer {self.jwt_token}",
+                "Content-Type": "application/json",
+                "Accept": "application/json",
+                "X-PrivateKey": self.api_key,
+                "X-ClientLocalIP": "127.0.0.1",
+                "X-ClientPublicIP": "127.0.0.1",
+                "X-MACAddress": "00:00:00:00:00:00",
+                "X-UserType": "USER",
+                "X-SourceID": "WEB",
+            }
+            payload = {"exchange": "MCX", "tradingsymbol": symbol, "symboltoken": self.DYNAMIC_TOKEN}
+
+            def _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE):
+                pp = (Y_HIGH + Y_LOW + Y_CLOSE) / 3
+                range_val = Y_HIGH - Y_LOW if (Y_HIGH - Y_LOW) > 0 else Y_CLOSE * 0.01
+                self.all_levels = {
+                    "R3": round(Y_HIGH + 2 * (pp - Y_LOW), 1),
+                    "R2": round(pp + range_val, 1),
+                    "R1": round((2 * pp) - Y_LOW, 1),
+                    "PIV": round(pp, 1),
+                    "S1": round((2 * pp) - Y_HIGH, 1),
+                    "S2": round(pp - range_val, 1),
+                    "S3": round(Y_LOW - 2 * (Y_HIGH - pp), 1),
+                }
+                self.pivots_ready = True
+                self.pivot_error = ""
+
+            got = False
+            try:
+                hist_url = "https://apiconnect.angelone.in/rest/secure/angelbroking/historical/v1/getCandleData"
+                to_dt = now_ist()
+                from_dt = to_dt - datetime.timedelta(days=10)
+                h_payload = {
+                    "exchange": "MCX",
+                    "symboltoken": self.DYNAMIC_TOKEN,
+                    "interval": "ONE_DAY",
+                    "fromdate": from_dt.strftime("%Y-%m-%d %H:%M"),
+                    "todate": to_dt.strftime("%Y-%m-%d %H:%M"),
+                }
+                h_res = requests.post(hist_url, headers=headers, json=h_payload, timeout=8)
+                if h_res.status_code == 200:
+                    rows = h_res.json().get("data") or []
+                    today_str = now_ist().strftime("%Y-%m-%d")
+                    done = [r for r in rows if isinstance(r, list) and len(r) >= 5 and str(r[0])[:10] != today_str]
+                    if done:
+                        Y_HIGH, Y_LOW, Y_CLOSE = float(done[-1][2]), float(done[-1][3]), float(done[-1][4])
+                        if Y_HIGH > 0 and Y_LOW > 0:
+                            _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE)
+                            got = True
+                    else:
+                        self.pivot_error = "candle API: no completed day"
+                else:
+                    self.pivot_error = f"candle API HTTP {h_res.status_code}"
+            except Exception as e:
+                self.pivot_error = f"candle API failed: {type(e).__name__}"
+                log_sn_error("Pivot Candle Fetch")
+
+            res = None
+            if not got:
+                res = requests.post(url, headers=headers, json=payload, timeout=5)
+            if not got and res is not None and res.status_code == 200:
+                r_data = res.json()
+                if r_data.get("status") and r_data.get("data"):
+                    Y_HIGH = float(r_data["data"]["high"])
+                    Y_LOW = float(r_data["data"]["low"])
+                    Y_CLOSE = float(r_data["data"]["close"])
+                    if Y_HIGH > 0 and Y_LOW > 0:
+                        _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE)
+                        self.pivot_error = "intraday fallback used"
+
+            if not self.pivots_ready:
+                self.pivot_error = self.pivot_error or "no OHLC received"
+                self._emit_sys("PIVOTS: NO DATA", "#FF554A")
+                if not self.pivot_retry_running:
+                    threading.Thread(target=self.pivot_retry_worker, daemon=True).start()
+        except Exception as e:
+            log_sn_error("LTP Direct Backup Fetch")
+            self.pivot_error = f"pivot fetch failed: {type(e).__name__}"
+            self._emit_sys("PIVOTS: NO DATA", "#FF554A")
+
+    def pivot_retry_worker(self):
+        if self.pivot_retry_running:
+            return
+        self.pivot_retry_running = True
+        try:
+            for _ in range(10):
+                if not self.running or not self.system_live or self.pivots_ready:
+                    return
+                time.sleep(60)
+                if self.pivots_ready or not self.system_live:
+                    return
+                self.fetch_pivots()
+                if self.pivots_ready:
+                    self._emit_sys("TRACK TREND", "#CBD5E1")
+                    return
+        finally:
+            self.pivot_retry_running = False
 
     def refresh_value_area(self):
         try:
@@ -1229,86 +1291,16 @@ class SuperNovaV3Engine:
                 if self.last_tick_ts and (now - self.last_tick_ts) > 10:
                     if not self.data_stale:
                         self.data_stale = True
-                        self._emit_sys("DATA STALE ⚠️", "#FF453A")
+                        self._emit_sys("DATA STALE ⚠️", "#FF554A")
                     if now - self.last_reconnect_ts > 30:
                         self.last_reconnect_ts = now
-                        threading.Thread(target=self._bg_reconnect, daemon=True).start()
+                        if callable(self.on_reconnect_request):
+                            self.on_reconnect_request()
                 elif self.data_stale and self.last_tick_ts and (now - self.last_tick_ts) <= 10:
                     self.data_stale = False
-                    self._emit_sys("TRACK TREND", "#777777")
+                    self._emit_sys("TRACK TREND", "#CBD5E1")
             except Exception:
                 log_sn_error("Watchdog Worker")
-
-    def start_trading_manual(self, token: str, label: str, api_key: str, client_code: str, password: str, totp_secret: str):
-        if not token:
-            return
-        missing = [
-            name for name, val in [
-                ("API_KEY", api_key),
-                ("CLIENT_CODE", client_code),
-                ("PASSWORD", password),
-                ("TOTP_SECRET", totp_secret),
-            ]
-            if not val
-        ]
-        if missing:
-            self._emit_sys(f"MISSING {missing[0]}", "#FF453A")
-            return
-
-        with self.ui_lock:
-            self.api_key = api_key
-            self.client_code = client_code
-            self.password = password
-            self.totp_secret = totp_secret
-            self.DYNAMIC_TOKEN = token
-            self.selected_label = label
-            self.trade_symbol = self.symbol_by_token.get(token)
-            self.pivots_ready = False
-            self.pivot_error = ""
-            self.is_connecting = True
-        self._emit_sys("CONNECTING...", "#FF9F0A")
-        threading.Thread(target=self.system_init_thread, daemon=True).start()
-
-    def stop_system(self):
-        self.system_live = False
-        self.is_connecting = False
-        try:
-            if self.sws:
-                self.sws.close_connection()
-        except Exception:
-            log_sn_error("Stop WebSocket")
-        self.sws = None
-        self._emit_sys("STOPPED", "#888888")
-
-    def reconnect_system(self):
-        if not self.DYNAMIC_TOKEN:
-            return
-        self._emit_sys("HARD RESET...", "#FF453A")
-        threading.Thread(target=self._bg_reconnect, daemon=True).start()
-
-    def _bg_reconnect(self):
-        try:
-            self.system_live = False
-            try:
-                if self.sws:
-                    self.sws.close_connection()
-            except Exception:
-                log_sn_error("Reconnect Close WS")
-            self.sws = None
-            with self.tick_lock:
-                self.live_market_state.clear()
-                self.accumulated_vol = 0
-                self.real_data_received = False
-                self.tick_history.clear()
-                self.candles.clear()
-                self.cvd_history.clear()
-                self.last_client_ltp = 0.0
-                self.cvd_tick_sign = 0
-                self.data_stale = False
-            time.sleep(0.5)
-            threading.Thread(target=self.system_init_thread, daemon=True).start()
-        except Exception:
-            log_sn_error("Background Reconnect Thread")
 
     def data_logger_worker(self):
         filename = ""
@@ -1389,9 +1381,9 @@ class SuperNovaV3Engine:
                         def eval_temp(t):
                             dev = t - base_temp
                             if dev <= -3.0:
-                                return f"BULLISH 🚀 [Cold: {t:.1f}°F]", "#30D158"
+                                return f"BULLISH 🚀 [Cold: {t:.1f}°F]", "#34E86C"
                             elif dev >= 3.0:
-                                return f"BEARISH 📉 [Warm: {t:.1f}°F]", "#FF453A"
+                                return f"BEARISH 📉 [Warm: {t:.1f}°F]", "#FF554A"
                             else:
                                 return f"NEUTRAL [Avg: {t:.1f}°F]", "#FFFFFF"
 
@@ -1428,18 +1420,18 @@ class SuperNovaV3Engine:
                                     diff_actual = latest_val - prev_val
                                     date_str = records[0]["period"]
                                     eia_html = (
-                                        f"<table width='100%' style='font-size:10.5px;border:none;line-height:1.35;'>"
-                                        f"<tr><td style='color:rgba(255,255,255,0.55);'>LATEST ({date_str})</td><td style='color:#30D158;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
-                                        f"<tr><td style='color:rgba(255,255,255,0.55);'>TOTAL STOR</td><td style='color:#FFD60A;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
+                                        f"<table width='100%' style='font-size:10.5px;border:none;line-height:1.4;'>"
+                                        f"<tr><td style='color:#CBD5E1;'>LATEST ({date_str})</td><td style='color:#34E86C;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
+                                        f"<tr><td style='color:#CBD5E1;'>TOTAL STOR</td><td style='color:#FFD84D;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
                                         f"</table>"
                                     )
                         else:
-                            eia_html = f"<span style='color:#FF453A;'>EIA API Error: {response.status_code}</span>"
+                            eia_html = f"<span style='color:#FF554A;'>EIA API Error: {response.status_code}</span>"
                     if not eia_html:
-                        eia_html = "<span style='color:rgba(255,255,255,0.45);'>EIA_API_KEY Secrets me add karein.</span>"
+                        eia_html = "<span style='color:#CBD5E1;'>EIA_API_KEY Secrets me add karein.</span>"
                 except Exception:
                     log_sn_error("EIA Fetcher")
-                    eia_html = "<span style='color:#FF453A;'>Failed to fetch live EIA API.</span>"
+                    eia_html = "<span style='color:#FF554A;'>Failed to fetch live EIA API.</span>"
 
                 hardcore_keywords = [
                     "bcf", "storage", "inventory", "draw", "build", "hurricane",
@@ -1485,7 +1477,7 @@ class SuperNovaV3Engine:
                 bear_words = ["down", "fall", "drop", "lower", "loss", "inventory", "warm", "bearish", "plunge", "slump"]
 
                 count = 0
-                top_tag, top_tag_col, top_title_raw = "[INFO]", "#FFD60A", "NO HIGH-IMPACT MACRO TRIGGERS"
+                top_tag, top_tag_col, top_title_raw = "[INFO]", "#FFD84D", "NO HIGH-IMPACT MACRO TRIGGERS"
                 total_macro_score = 0.0
 
                 for t in all_titles:
@@ -1511,15 +1503,15 @@ class SuperNovaV3Engine:
                     total_macro_score += score
 
                     if score > 0:
-                        prefix, tag_txt, t_col = "<span style='color:#30D158;font-weight:bold;'>[BULL]</span>", "[BULL]", "#30D158"
+                        prefix, tag_txt, t_col = "<span style='color:#34E86C;font-weight:bold;'>[BULL]</span>", "[BULL]", "#34E86C"
                     elif score < 0:
-                        prefix, tag_txt, t_col = "<span style='color:#FF453A;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#FF453A"
+                        prefix, tag_txt, t_col = "<span style='color:#FF554A;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#FF554A"
                     else:
-                        prefix, tag_txt, t_col = "<span style='color:#FFD60A;font-weight:bold;'>[INFO]</span>", "[INFO]", "#FFD60A"
+                        prefix, tag_txt, t_col = "<span style='color:#FFD84D;font-weight:bold;'>[INFO]</span>", "[INFO]", "#FFD84D"
 
                     safe_t = html_lib.escape(t)
                     disp_t = safe_t[:44] + "..." if len(safe_t) > 44 else safe_t
-                    news_list_html += f"» {prefix} <span style='color:rgba(255,255,255,0.85);'>{disp_t}</span><br>"
+                    news_list_html += f"» {prefix} <span style='color:#FFFFFF;'>{disp_t}</span><br>"
 
                     if count == 0:
                         ticker_disp = t[:55] + "..." if len(t) > 55 else t
@@ -1543,29 +1535,29 @@ class SuperNovaV3Engine:
                             self.news_buckets[_b] += 1
                 buckets_html = (
                     " ".join(
-                        f"<span style='color:rgba(255,255,255,0.5)'>{b}:</span><b style='color:#5CE1E6'>{v}</b>"
+                        f"<span style='color:#CBD5E1'>{b}:</span><b style='color:#64E8FF'>{v}</b>"
                         for b, v in self.news_buckets.items() if v
                     )
-                    or "<span style='color:rgba(255,255,255,0.4)'>no sector hit</span>"
+                    or "<span style='color:#A6B3C9'>no sector hit</span>"
                 )
 
                 if not news_list_html:
-                    news_list_html = "» <span style='color:rgba(255,255,255,0.45);'>No high-impact macro triggers found right now.</span>"
+                    news_list_html = "» <span style='color:#CBD5E1;'>No high-impact macro triggers found right now.</span>"
 
                 macro_html = (
                     f"<table width='100%' style='border:none;font-size:10.5px;'>"
                     f"<tr>"
-                    f"<td width='50%' valign='top' style='border-right:1px solid rgba(255,255,255,0.1);padding-right:8px;line-height:1.45;'>"
-                    f"  <span style='color:#5CE1E6;font-weight:700;'>☁️ 1-3D WEATHER:</span> "
+                    f"<td width='50%' valign='top' style='border-right:1px solid rgba(255,255,255,0.16);padding-right:8px;line-height:1.5;'>"
+                    f"  <span style='color:#64E8FF;font-weight:700;'>☁️ 1-3D WEATHER:</span> "
                     f"  <span style='color:{w1_col};font-weight:700;'>{w1_impact}</span><br>"
-                    f"  <span style='color:#5CE1E6;font-weight:700;'>☁️ 4-7D OUTLOOK:</span> "
+                    f"  <span style='color:#64E8FF;font-weight:700;'>☁️ 4-7D OUTLOOK:</span> "
                     f"  <span style='color:{w4_col};font-weight:700;'>{w4_impact}</span><br>"
-                    f"  <span style='color:rgba(255,255,255,0.45);font-size:9.5px;'>SECTOR HITS » </span>{buckets_html}<br><br>"
-                    f"  <span style='color:#FFD60A;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
+                    f"  <span style='color:#CBD5E1;font-size:9.5px;'>SECTOR HITS » </span>{buckets_html}<br><br>"
+                    f"  <span style='color:#FFD84D;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
                     f"  {eia_html}"
                     f"</td>"
                     f"<td width='50%' valign='top' style='padding-left:8px;'>"
-                    f"  <span style='color:#5CE1E6;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
+                    f"  <span style='color:#64E8FF;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
                     f"  <div style='line-height:1.5;margin-top:4px;'>{news_list_html}</div>"
                     f"</td>"
                     f"</tr></table>"
@@ -1622,142 +1614,9 @@ class SuperNovaV3Engine:
                     if sym:
                         self.symbol_by_token[tok] = sym
             if final_list:
-                self._emit_sys("READY", "#5CE1E6")
+                self._emit_sys("READY", "#64E8FF")
         except Exception:
             log_sn_error("Fetch Contracts Background")
-
-    def system_init_thread(self):
-        if not self.init_lock.acquire(blocking=False):
-            return
-        try:
-            self.smartApi = SmartConnect(api_key=self.api_key)
-            totp = pyotp.TOTP(self.totp_secret.replace(" ", "").strip().upper()).now()
-            data = self.smartApi.generateSession(self.client_code, self.password, totp)
-            if not data or data.get("status") is False:
-                self._emit_sys("AUTH FAILED", "#FF453A")
-                self.is_connecting = False
-                return
-
-            self.jwt_token = data["data"]["jwtToken"]
-            self.feed_token = self.smartApi.getfeedToken()
-
-            try:
-                _parts = self.selected_label.strip().split()
-                symbol = self.trade_symbol or (f"NATURALGAS{_parts[-1]}" if len(_parts) >= 2 else "")
-                if not symbol:
-                    raise ValueError("contract symbol not available yet")
-
-                url = "https://apiconnect.angelone.in/rest/secure/angelbroking/order/v1/getLtpData"
-                headers = {
-                    "Authorization": f"Bearer {self.jwt_token}",
-                    "Content-Type": "application/json",
-                    "Accept": "application/json",
-                    "X-PrivateKey": self.api_key,
-                    "X-ClientLocalIP": "127.0.0.1",
-                    "X-ClientPublicIP": "127.0.0.1",
-                    "X-MACAddress": "00:00:00:00:00:00",
-                    "X-UserType": "USER",
-                    "X-SourceID": "WEB",
-                }
-                payload = {"exchange": "MCX", "tradingsymbol": symbol, "symboltoken": self.DYNAMIC_TOKEN}
-
-                def _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE, src):
-                    pp = (Y_HIGH + Y_LOW + Y_CLOSE) / 3
-                    range_val = Y_HIGH - Y_LOW if (Y_HIGH - Y_LOW) > 0 else Y_CLOSE * 0.01
-                    self.all_levels = {
-                        "R3": round(Y_HIGH + 2 * (pp - Y_LOW), 1),
-                        "R2": round(pp + range_val, 1),
-                        "R1": round((2 * pp) - Y_LOW, 1),
-                        "PIV": round(pp, 1),
-                        "S1": round((2 * pp) - Y_HIGH, 1),
-                        "S2": round(pp - range_val, 1),
-                        "S3": round(Y_LOW - 2 * (Y_HIGH - pp), 1),
-                    }
-                    self.pivots_ready = True
-                    self.pivot_error = ""
-
-                got = False
-                try:
-                    hist_url = "https://apiconnect.angelone.in/rest/secure/angelbroking/historical/v1/getCandleData"
-                    to_dt = now_ist()
-                    from_dt = to_dt - datetime.timedelta(days=10)
-                    h_payload = {
-                        "exchange": "MCX",
-                        "symboltoken": self.DYNAMIC_TOKEN,
-                        "interval": "ONE_DAY",
-                        "fromdate": from_dt.strftime("%Y-%m-%d %H:%M"),
-                        "todate": to_dt.strftime("%Y-%m-%d %H:%M"),
-                    }
-                    h_res = requests.post(hist_url, headers=headers, json=h_payload, timeout=8)
-                    if h_res.status_code == 200:
-                        rows = h_res.json().get("data") or []
-                        today_str = now_ist().strftime("%Y-%m-%d")
-                        done = [r for r in rows if isinstance(r, list) and len(r) >= 5 and str(r[0])[:10] != today_str]
-                        if done:
-                            Y_HIGH, Y_LOW, Y_CLOSE = float(done[-1][2]), float(done[-1][3]), float(done[-1][4])
-                            if Y_HIGH > 0 and Y_LOW > 0:
-                                _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE, "prev session candle")
-                                got = True
-                        else:
-                            self.pivot_error = "candle API: no completed day"
-                    else:
-                        self.pivot_error = f"candle API HTTP {h_res.status_code}"
-                except Exception as e:
-                    self.pivot_error = f"candle API failed: {type(e).__name__}"
-                    log_sn_error("Pivot Candle Fetch")
-
-                res = None
-                if not got:
-                    res = requests.post(url, headers=headers, json=payload, timeout=5)
-                if not got and res is not None and res.status_code == 200:
-                    r_data = res.json()
-                    if r_data.get("status") and r_data.get("data"):
-                        Y_HIGH = float(r_data["data"]["high"])
-                        Y_LOW = float(r_data["data"]["low"])
-                        Y_CLOSE = float(r_data["data"]["close"])
-                        if Y_HIGH > 0 and Y_LOW > 0:
-                            _apply_pivots(Y_HIGH, Y_LOW, Y_CLOSE, "today LTP fallback")
-                            self.pivot_error = "intraday fallback used"
-
-                if not self.pivots_ready:
-                    self.pivot_error = self.pivot_error or "no OHLC received"
-                    self._emit_sys("PIVOTS: NO DATA", "#FF453A")
-                    if not self.pivot_retry_running:
-                        threading.Thread(target=self.pivot_retry_worker, daemon=True).start()
-            except Exception as e:
-                log_sn_error("LTP Direct Backup Fetch")
-                self.pivot_error = f"pivot fetch failed: {type(e).__name__}"
-                self._emit_sys("PIVOTS: NO DATA", "#FF453A")
-
-            self.system_live = True
-            self.is_connecting = False
-            if self.ws_thread is None or not self.ws_thread.is_alive():
-                self.ws_thread = threading.Thread(target=self.start_ws, daemon=True)
-                self.ws_thread.start()
-            self._emit_sys("TRACK TREND", "#777777")
-        except Exception:
-            log_sn_error("System Init Thread")
-            self.is_connecting = False
-        finally:
-            self.init_lock.release()
-
-    def pivot_retry_worker(self):
-        if self.pivot_retry_running:
-            return
-        self.pivot_retry_running = True
-        try:
-            for _ in range(10):
-                if not self.running or not self.system_live or self.pivots_ready:
-                    return
-                time.sleep(60)
-                if self.pivots_ready:
-                    return
-                self.system_init_thread()
-                if self.pivots_ready:
-                    self._emit_sys("TRACK TREND", "#777777")
-                    return
-        finally:
-            self.pivot_retry_running = False
 
     @staticmethod
     def fx_usdinr():
@@ -1811,11 +1670,11 @@ class SuperNovaV3Engine:
                     if len(valid_closes) >= 5:
                         diff = valid_closes[-1] - valid_closes[-5]
                         if diff >= 0.010:
-                            c = "#30D158"
+                            c = "#34E86C"
                         elif diff <= -0.010:
-                            c = "#FF453A"
+                            c = "#FF554A"
                         else:
-                            c = "#FFD60A"
+                            c = "#FFD84D"
                         with self.ui_lock:
                             self.ui_global_txt = f"GL: ${valid_closes[-1]:.3f}"
                             self.ui_global_col = c
@@ -1824,7 +1683,7 @@ class SuperNovaV3Engine:
                     elif last_ok and time.time() - last_ok > 30:
                         with self.ui_lock:
                             self.ui_global_txt = "GL: NO DATA"
-                            self.ui_global_col = "#FF453A"
+                            self.ui_global_col = "#FF554A"
             except Exception:
                 log_sn_error("Sector Trend Fetch")
             time.sleep(3)
@@ -1900,7 +1759,7 @@ class SuperNovaV3Engine:
             log_sn_error("Build Candle")
 
     def update_v19_logic(self, ltp, exchange_vwap, tbq, tsq, live_oi, traded_vol):
-        raw_sig, raw_col = "TRACKING TREND", "#777777"
+        raw_sig, raw_col = "TRACKING TREND", "#CBD5E1"
         try:
             self.current_ltp = ltp
             self.tick_history.append(ltp)
@@ -2036,13 +1895,13 @@ class SuperNovaV3Engine:
 
             if c_zone and c_atr and c_mom:
                 if c_vwap_b and self.pcr_val >= 1.0 and is_rising and not self.trap_detected:
-                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#30D158"
+                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#34E86C"
                 elif c_vwap_s and self.pcr_val <= 1.0 and is_falling and not self.trap_detected:
-                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#FF453A"
+                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#FF554A"
             elif c_atr and c_vwap_b and self.pcr_val > 1.2 and self.vwap_zscore > 0.8 and is_rising:
-                raw_sig, raw_col = "MOMENTUM BUY", "#30D158"
+                raw_sig, raw_col = "MOMENTUM BUY", "#34E86C"
             elif c_atr and c_vwap_s and self.pcr_val < 0.8 and self.vwap_zscore < -0.8 and is_falling:
-                raw_sig, raw_col = "MOMENTUM SELL", "#FF453A"
+                raw_sig, raw_col = "MOMENTUM SELL", "#FF554A"
 
             side = 1 if ltp > self.vwap else -1
             conf = 50.0
@@ -2081,7 +1940,7 @@ class SuperNovaV3Engine:
                 else:
                     self.signal_reason = f"conf {self.confidence}% | CVD{'+/−' if cvd_recent != 0 else '0'} | {self.oi_interpretation}"
                 if not actionable:
-                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#FFD60A"
+                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#FFD84D"
 
             if raw_sig != "TRACKING TREND" and raw_sig != self.last_logged_sig:
                 self.last_logged_sig = raw_sig
@@ -2142,11 +2001,11 @@ class SuperNovaV3Engine:
             dur_str = f"{m}m {s}s"
 
             if self.trap_detected:
-                trend_t, t_col = "[TRAP AVOIDED]", "#FF375F"
+                trend_t, t_col = "[TRAP AVOIDED]", "#FF4D79"
             elif bull_prob > 60 and self.pcr_val >= 1.0:
-                trend_t, t_col = "[BULLISH BIAS]", "#30D158"
+                trend_t, t_col = "[BULLISH BIAS]", "#34E86C"
             elif bear_prob > 60 and self.pcr_val <= 1.0:
-                trend_t, t_col = "[BEARISH BIAS]", "#FF453A"
+                trend_t, t_col = "[BEARISH BIAS]", "#FF554A"
             else:
                 trend_t, t_col = "[RANGE BOUND]", "#FFFFFF"
 
@@ -2169,56 +2028,6 @@ class SuperNovaV3Engine:
         except Exception:
             log_sn_error("V19 Logic Update")
 
-    def start_ws(self):
-        while self.system_live:
-            try:
-                if not self.sws:
-                    self.sws = SmartWebSocketV2(self.jwt_token, self.api_key, self.client_code, self.feed_token)
-
-                def on_data(wsapp, msg):
-                    if not self.system_live:
-                        return
-                    try:
-                        if "last_traded_price" in msg:
-                            ltp_raw = msg.get("last_traded_price", 0)
-                            if not ltp_raw or ltp_raw <= 0:
-                                return
-                            with self.tick_lock:
-                                self.live_market_state.update(msg)
-                                self.accumulated_vol += msg.get("last_traded_quantity", 1) or 1
-                            self.last_tick_ts = time.time()
-                            self.tick_event.set()
-                    except Exception:
-                        log_sn_error("WebSocket On_Data")
-
-                def on_open(wsapp):
-                    if not self.system_live:
-                        return
-                    try:
-                        self.sws.subscribe("supernova_ng", 3, [{"exchangeType": 5, "tokens": [self.DYNAMIC_TOKEN]}])
-                    except Exception:
-                        log_sn_error("WebSocket On_Open")
-
-                def on_close(wsapp):
-                    self.sws = None
-
-                def on_error(wsapp, err):
-                    log_sn_error(f"WebSocket On_Error: {err}")
-
-                self.sws.on_open = on_open
-                self.sws.on_data = on_data
-                self.sws.on_close = on_close
-                self.sws.on_error = on_error
-                self.sws.connect()
-                self.sws = None
-            except Exception:
-                log_sn_error("Start WebSocket")
-                self.sws = None
-                if self.system_live:
-                    time.sleep(2)
-                else:
-                    break
-
     def get_snapshot(self) -> dict:
         with self.ui_lock:
             return {
@@ -2239,20 +2048,211 @@ class SuperNovaV3Engine:
 
 
 # =========================================================
-# 5. SINGLETON ENGINES & SIDEBAR SETTINGS
+# 5. SINGLE SHARED ANGEL ONE HUB (NO DUAL-LOGIN COLLISION)
+# =========================================================
+class SharedAngelHub:
+    def __init__(self, v19: NGEngineV19, sn: SuperNovaV3Engine):
+        self.v19 = v19
+        self.sn = sn
+        self.sn.on_reconnect_request = self.reconnect
+
+        self.lock = threading.RLock()
+        self.running = False
+        self.is_connecting = False
+        self.sws = None
+        self.ws_thread = None
+
+        self.api_key = ""
+        self.client_code = ""
+        self.password = ""
+        self.totp_secret = ""
+        self.token = ""
+        self.symbol = ""
+        self.label = ""
+
+        self.jwt_token = None
+        self.feed_token = None
+        self.last_ws_log_ts = 0.0
+
+    def start(
+        self, token: str, symbol: str, label: str, api_key: str, client_code: str, password: str, totp_secret: str
+    ):
+        with self.lock:
+            if self.is_connecting or self.running:
+                return
+            missing = [
+                name for name, val in [
+                    ("API_KEY", api_key),
+                    ("CLIENT_CODE", client_code),
+                    ("PASSWORD", password),
+                    ("TOTP_SECRET", totp_secret),
+                ]
+                if not val
+            ]
+            if missing:
+                msg = f"Missing credentials: {', '.join(missing)}"
+                self.v19.write_log(msg)
+                self.sn._emit_sys(f"MISSING {missing[0]}", "#FF554A")
+                return
+
+            self.token = str(token)
+            self.symbol = str(symbol or label)
+            self.label = str(label)
+            self.api_key = api_key
+            self.client_code = client_code
+            self.password = password
+            self.totp_secret = totp_secret
+            self.is_connecting = True
+            self.v19.is_connecting = True
+            self.sn.is_connecting = True
+            self.sn._emit_sys("CONNECTING...", "#FFA726")
+
+        threading.Thread(target=self._init_and_run, daemon=True).start()
+
+    def stop(self):
+        with self.lock:
+            self.running = False
+            self.is_connecting = False
+            sws_ref = self.sws
+            self.sws = None
+        if sws_ref is not None:
+            try:
+                sws_ref.close_connection()
+            except Exception:
+                pass
+        self.v19.mark_stopped()
+        self.sn.mark_stopped()
+
+    def reconnect(self):
+        with self.lock:
+            if not self.token or self.is_connecting:
+                return
+        self.v19.write_log("Resetting Shared Angel One Connection...")
+        self.sn._emit_sys("HARD RESET...", "#FF554A")
+        threading.Thread(target=self._bg_reconnect, daemon=True).start()
+
+    def _bg_reconnect(self):
+        with self.lock:
+            self.running = False
+            sws_ref = self.sws
+            self.sws = None
+            self.is_connecting = True
+            self.v19.is_connecting = True
+            self.sn.is_connecting = True
+        if sws_ref is not None:
+            try:
+                sws_ref.close_connection()
+            except Exception:
+                pass
+        time.sleep(1.0)
+        self._init_and_run()
+
+    def _init_and_run(self):
+        try:
+            self.v19.write_log("Authenticating Single Shared Angel One Session...")
+            smart_api = SmartConnect(api_key=self.api_key)
+            clean_secret = self.totp_secret.replace(" ", "").strip().upper()
+            totp = pyotp.TOTP(clean_secret).now()
+            data = smart_api.generateSession(self.client_code, self.password, totp)
+
+            if not data or data.get("status") is False:
+                err_msg = data.get("message", "Login Failed") if isinstance(data, dict) else "Login Failed"
+                self.v19.write_log(f"Login Failed: {err_msg}")
+                self.sn._emit_sys("AUTH FAILED", "#FF554A")
+                with self.lock:
+                    self.is_connecting = False
+                    self.v19.is_connecting = False
+                    self.sn.is_connecting = False
+                return
+
+            self.jwt_token = data["data"]["jwtToken"]
+            self.feed_token = smart_api.getfeedToken()
+
+            self.v19.init_with_session(smart_api, self.token, self.symbol)
+            self.sn.init_with_session(self.api_key, self.jwt_token, self.token, self.label)
+
+            with self.lock:
+                self.running = True
+                self.is_connecting = False
+
+            if self.ws_thread is None or not self.ws_thread.is_alive():
+                self.ws_thread = threading.Thread(target=self._ws_loop, daemon=True)
+                self.ws_thread.start()
+        except Exception as e:
+            self.v19.write_log(f"Shared Init Error: {e}")
+            self.sn._emit_sys("INIT ERROR", "#FF554A")
+            with self.lock:
+                self.is_connecting = False
+                self.running = False
+                self.v19.is_connecting = False
+                self.sn.is_connecting = False
+
+    def _ws_loop(self):
+        while self.running:
+            try:
+                sws = SmartWebSocketV2(self.jwt_token, self.api_key, self.client_code, self.feed_token)
+                with self.lock:
+                    self.sws = sws
+
+                def on_open(wsapp):
+                    if not self.running:
+                        return
+                    try:
+                        sws.subscribe("dual_ng_hub", 3, [{"exchangeType": 5, "tokens": [self.token]}])
+                        self.v19.write_log(f"Shared WebSocket Subscribed ({self.token}).")
+                    except Exception as e:
+                        self.v19.write_log(f"WS Subscribe Error: {e}")
+
+                def on_data(wsapp, msg):
+                    if not self.running:
+                        return
+                    self.v19.on_ws_tick(msg)
+                    self.sn.on_ws_tick(msg)
+
+                def on_error(wsapp, err):
+                    if not self.running:
+                        return
+                    now = time.time()
+                    if now - self.last_ws_log_ts >= 5.0:
+                        self.last_ws_log_ts = now
+                        self.v19.write_log(f"WS Status: {err} (Retrying in 5s)")
+
+                def on_close(wsapp):
+                    with self.lock:
+                        if self.sws is sws:
+                            self.sws = None
+
+                sws.on_open = on_open
+                sws.on_data = on_data
+                sws.on_error = on_error
+                sws.on_close = on_close
+                sws.connect()
+            except Exception as e:
+                if self.running:
+                    now = time.time()
+                    if now - self.last_ws_log_ts >= 5.0:
+                        self.last_ws_log_ts = now
+                        self.v19.write_log(f"WS Reconnecting in 5s: {e}")
+            finally:
+                with self.lock:
+                    self.sws = None
+
+            if self.running:
+                time.sleep(5.0)
+
+
+# =========================================================
+# 6. SINGLETON INITIALIZATION & SIDEBAR
 # =========================================================
 @st.cache_resource
-def get_v19_engine() -> NGEngineV19:
-    return NGEngineV19()
+def get_system():
+    v19 = NGEngineV19()
+    sn = SuperNovaV3Engine()
+    hub = SharedAngelHub(v19, sn)
+    return v19, sn, hub
 
 
-@st.cache_resource
-def get_supernova_engine() -> SuperNovaV3Engine:
-    return SuperNovaV3Engine()
-
-
-v19_engine = get_v19_engine()
-sn_engine = get_supernova_engine()
+v19_engine, sn_engine, angel_hub = get_system()
 
 with st.sidebar:
     st.subheader("Angel One & EIA Settings")
@@ -2276,7 +2276,7 @@ if "last_played_seq" not in st.session_state:
 
 
 # =========================================================
-# 6. UNIFIED VISIONOS GLASS TOP BAR + SIDE-BY-SIDE HUD
+# 7. UNIFIED VISIONOS GLASS TOP BAR + SIDE-BY-SIDE HUD
 # =========================================================
 @st.fragment(run_every=1.0)
 def render_dual_hud():
@@ -2290,7 +2290,6 @@ def render_dual_hud():
     v19_badge = "🟢 V19 LIVE" if snap["system_live"] else ("🟡 V19 CONN" if snap["is_connecting"] else "⚪ V19 STANDBY")
     sn_badge = "🟢 SN v3 LIVE" if sn["system_live"] else ("🟡 SN v3 CONN" if sn["is_connecting"] else "⚪ SN v3 STANDBY")
 
-    # Unified Status Header Bar
     st.markdown(
         f"""
         <div class="vg-topbar-shell">
@@ -2300,6 +2299,7 @@ def render_dual_hud():
             <div class="vg-pill-group">
                 <span class="vg-pill">{v19_badge}</span>
                 <span class="vg-pill">{sn_badge}</span>
+                <span class="vg-pill">SHARED FEED</span>
                 <span class="vg-pill">LOT: {NG_LOT_SIZE}</span>
             </div>
         </div>
@@ -2307,7 +2307,6 @@ def render_dual_hud():
         unsafe_allow_html=True,
     )
 
-    # Single Unified Contract Dropdown + Single START/STOP + Single Reconnect
     contract_map = {f"NATURALGAS {exp}": (tok, sym) for exp, tok, sym in sn["contracts"]}
     contract_labels = list(contract_map.keys()) if contract_map else ["Fetching MCX Contracts..."]
 
@@ -2331,17 +2330,14 @@ def render_dual_hud():
                 type="primary",
             ):
                 sel_token, sel_symbol = contract_map[sel_label]
-                v19_engine.activate_system(
-                    sel_token, sel_symbol or sel_label, eff_api_key, eff_client_code, eff_password, eff_totp
-                )
-                sn_engine.start_trading_manual(
-                    sel_token, sel_label, eff_api_key, eff_client_code, eff_password, eff_totp
+                angel_hub.start(
+                    sel_token, sel_symbol or sel_label, sel_label,
+                    eff_api_key, eff_client_code, eff_password, eff_totp,
                 )
                 st.rerun()
         else:
             if st.button("■ STOP BOTH", key="master_stop", use_container_width=True, type="secondary"):
-                v19_engine.stop_system()
-                sn_engine.stop_system()
+                angel_hub.stop()
                 st.rerun()
     with tb3:
         if st.button(
@@ -2350,13 +2346,11 @@ def render_dual_hud():
             disabled=not any_live,
             use_container_width=True,
             type="secondary",
-            help="Hard Reconnect Both Engines",
+            help="Hard Reconnect Shared Angel One Feed",
         ):
-            v19_engine.reconnect_system()
-            sn_engine.reconnect_system()
+            angel_hub.reconnect()
             st.rerun()
 
-    # Side-by-Side Dual Glass Panels
     col_left, col_right = st.columns([1.0, 1.38], gap="medium")
 
     # -----------------------------------------------------
@@ -2389,12 +2383,12 @@ def render_dual_hud():
                 unsafe_allow_html=True,
             )
 
-            flow_col = "#30D158" if snap["pcr_val"] >= 1.2 else ("#FF453A" if snap["pcr_val"] <= 0.8 else "#FFFFFF")
+            flow_col = "#34E86C" if snap["pcr_val"] >= 1.2 else ("#FF554A" if snap["pcr_val"] <= 0.8 else "#FFFFFF")
             flow_pct = int(round(snap["pcr_bar_val"] * 100))
             flow_grad = (
-                "linear-gradient(90deg, #30D158, #64E8FF)"
+                "linear-gradient(90deg, #34E86C, #64E8FF)"
                 if snap["pcr_val"] >= 1.0
-                else "linear-gradient(90deg, #FF453A, #FF9F0A)"
+                else "linear-gradient(90deg, #FF554A, #FFA726)"
             )
             st.markdown(
                 f"""
@@ -2410,20 +2404,20 @@ def render_dual_hud():
 
             if snap["early_warning_active"]:
                 st.markdown(
-                    f"<div class='vg-warn' style='color:#FFD60A;border-color:rgba(255,214,10,0.45);background:rgba(255,214,10,0.08);'>{snap['warning_dir']}</div>",
+                    f"<div class='vg-warn' style='color:#FFD84D;border-color:rgba(255,216,77,0.55);background:rgba(255,216,77,0.12);'>{snap['warning_dir']}</div>",
                     unsafe_allow_html=True,
                 )
             else:
                 st.markdown(
-                    "<div class='vg-warn' style='color:rgba(255,255,255,0.42);'>NO EARLY WARNING</div>",
+                    "<div class='vg-warn' style='color:#CBD5E1;'>NO EARLY WARNING</div>",
                     unsafe_allow_html=True,
                 )
 
-            vwap_h = "<span style='color:#30D158;'>[+] VWAP OK</span>" if snap["cond_vwap_ok"] else "<span style='color:rgba(255,255,255,0.38);'>[ ] VWAP FLAT</span>"
-            mom_h = "<span style='color:#30D158;'>[+] 3M MOM</span>" if snap["cond_mom"] else "<span style='color:rgba(255,255,255,0.38);'>[ ] 3M MOM</span>"
-            zone_h = f"<span style='color:#30D158;'>[+] ZONE ({snap['active_zone']})</span>" if snap["cond_zone"] else "<span style='color:rgba(255,255,255,0.38);'>[ ] ZONE SEARCH</span>"
-            pre_h = "<span style='color:#5CE1E6;'>[+] 0.5 ATR PRE</span>" if snap["cond_pre_atr"] else "<span style='color:rgba(255,255,255,0.38);'>[ ] 0.5 ATR PRE</span>"
-            atr_h = "<span style='color:#30D158;'>[+] 1.5 ATR CONF</span>" if snap["cond_atr"] else "<span style='color:rgba(255,255,255,0.38);'>[ ] 1.5 ATR CONF</span>"
+            vwap_h = "<span style='color:#34E86C;'>[+] VWAP OK</span>" if snap["cond_vwap_ok"] else "<span style='color:#A6B3C9;'>[ ] VWAP FLAT</span>"
+            mom_h = "<span style='color:#34E86C;'>[+] 3M MOM</span>" if snap["cond_mom"] else "<span style='color:#A6B3C9;'>[ ] 3M MOM</span>"
+            zone_h = f"<span style='color:#34E86C;'>[+] ZONE ({snap['active_zone']})</span>" if snap["cond_zone"] else "<span style='color:#A6B3C9;'>[ ] ZONE SEARCH</span>"
+            pre_h = "<span style='color:#64E8FF;'>[+] 0.5 ATR PRE</span>" if snap["cond_pre_atr"] else "<span style='color:#A6B3C9;'>[ ] 0.5 ATR PRE</span>"
+            atr_h = "<span style='color:#34E86C;'>[+] 1.5 ATR CONF</span>" if snap["cond_atr"] else "<span style='color:#A6B3C9;'>[ ] 1.5 ATR CONF</span>"
 
             st.markdown(
                 f"""
@@ -2435,7 +2429,7 @@ def render_dual_hud():
                     <div style="grid-column: span 2;">{atr_h}</div>
                 </div>
                 <div class="vg-sig-hub" style="border-color:{snap['raw_col']};color:{snap['raw_col']};">
-                    {snap['raw_sig']}
+                    {html_lib.escape(str(snap['raw_sig']))}
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -2444,7 +2438,7 @@ def render_dual_hud():
         with t_matrix:
             if not snap["all_levels"]:
                 st.markdown(
-                    "<div class='sn-glass-panel' style='text-align:center;color:rgba(255,255,255,0.45);padding:18px;'>Upar <b>START BOTH</b> dabane ke baad Matrix levels load honge.</div>",
+                    "<div class='sn-glass-panel' style='text-align:center;color:#CBD5E1;padding:18px;'>Upar <b>▶ START BOTH</b> dabane ke baad Matrix levels load honge.</div>",
                     unsafe_allow_html=True,
                 )
             else:
@@ -2453,12 +2447,12 @@ def render_dual_hud():
                     if snap["ltp"] > 0:
                         diff = abs(snap["ltp"] - val)
                         val_str = f"{val:.1f}  |  {diff:.1f}"
-                        row_col = "#5CE1E6" if diff < snap["zone_buffer"] else "rgba(255,255,255,0.58)"
+                        row_col = "#64E8FF" if diff < snap["zone_buffer"] else "#D4DCEB"
                     else:
                         val_str = f"{val:.1f}  |  --"
-                        row_col = "rgba(255,255,255,0.58)"
+                        row_col = "#D4DCEB"
                     rows_html.append(
-                        f"<div class='vg-matrix-row'><span style='font-weight:700;color:#FFF;'>{lvl}</span><span style='color:{row_col};'>{val_str}</span></div>"
+                        f"<div class='vg-matrix-row'><span style='font-weight:700;color:#FFFFFF;'>{lvl}</span><span style='color:{row_col};'>{val_str}</span></div>"
                     )
                 st.markdown("".join(rows_html), unsafe_allow_html=True)
 
@@ -2466,17 +2460,17 @@ def render_dual_hud():
             st.markdown(
                 f"""
                 <div class="vg-news-card">
-                    <div style="display:flex;justify-content:space-between;font-size:10px;margin-bottom:4px;">
-                        <span style="font-family:'SF Mono',Consolas,monospace;color:#5CE1E6;font-weight:700;">TIME: {snap['news_time']}</span>
+                    <div style="display:flex;justify-content:space-between;font-size:10.5px;margin-bottom:4px;">
+                        <span style="font-family:'SF Mono',Consolas,monospace;color:#64E8FF;font-weight:700;">TIME: {snap['news_time']}</span>
                         <span style="font-weight:700;color:{snap['news_color']};">IMPACT: {snap['news_impact']}</span>
                     </div>
-                    <div style="font-size:11.5px;color:rgba(255,255,255,0.9);">{html_lib.escape(snap['news_title'])}</div>
+                    <div style="font-size:11.5px;color:#FFFFFF;">{html_lib.escape(snap['news_title'])}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
             )
-            log_content = "\n".join(snap["logs"]) if snap["logs"] else "No logs yet."
-            st.text_area("V19 Logs", value=log_content, height=180, disabled=True, label_visibility="collapsed", key="v19_log_box")
+            log_lines = "\n".join(html_lib.escape(line) for line in snap["logs"]) if snap["logs"] else "No logs yet."
+            st.markdown(f"<div class='vg-log-box'>{log_lines}</div>", unsafe_allow_html=True)
 
         if voice_enabled and snap["signal_seq"] > st.session_state["last_played_seq"]:
             st.session_state["last_played_seq"] = snap["signal_seq"]
@@ -2509,10 +2503,9 @@ def render_dual_hud():
             unsafe_allow_html=True,
         )
 
-        # 5-Block VisionOS Glass Strip
         p_val, p_sub, p_sub_col = "0.00", "PnL: 0", "#FFFFFF"
-        v_val, v_sub, v_sub_col = "0.00", "Z: +0.0σ", "#FFD60A"
-        o_val, o_col, o_sub, o_sub_col = "1.00", "#FFFFFF", "TRACKING", "#5CE1E6"
+        v_val, v_sub, v_sub_col = "0.00", "Z: +0.0σ", "#FFD84D"
+        o_val, o_col, o_sub, o_sub_col = "1.00", "#FFFFFF", "TRACKING", "#64E8FF"
         g_val, g_col, g_sub = "WAITING", "#FFFFFF", "NEUTRAL"
         s_val, s_col, s_sub = sn["sys_msg"], sn["sys_col"], "---"
         insight, insight_col = "⚖️ Market Choppy, wait for clear trend.", "#FFFFFF"
@@ -2520,20 +2513,20 @@ def render_dual_hud():
         if d:
             if d.get("is_initializing"):
                 p_val = f"{d['ltp']:.1f}"
-                g_val, g_col = "WARMUP...", "#FFD60A"
+                g_val, g_col = "WARMUP...", "#FFD84D"
             else:
                 p_val = f"{d['ltp']:.1f}"
                 p_sub = f"PnL: {d['pnl']:,.0f}"
-                p_sub_col = "#FFFFFF" if d["pnl"] == 0 else ("#30D158" if d["pnl"] > 0 else "#FF453A")
+                p_sub_col = "#FFFFFF" if d["pnl"] == 0 else ("#34E86C" if d["pnl"] > 0 else "#FF554A")
 
                 v_val = f"{d['vwap']:.1f}"
                 v_sub = f"Z: {d['zscore']:+.1f}σ"
-                v_sub_col = "#30D158" if d["zscore"] >= 1.0 else ("#FF453A" if d["zscore"] <= -1.0 else "#FFD60A")
+                v_sub_col = "#34E86C" if d["zscore"] >= 1.0 else ("#FF554A" if d["zscore"] <= -1.0 else "#FFD84D")
 
                 o_val = f"{d['pcr']:.2f}"
-                o_col = "#FFFFFF" if 0.8 < d["pcr"] < 1.2 else ("#30D158" if d["pcr"] >= 1.2 else "#FF453A")
+                o_col = "#FFFFFF" if 0.8 < d["pcr"] < 1.2 else ("#34E86C" if d["pcr"] >= 1.2 else "#FF554A")
                 o_sub = d["delta_flip"]
-                o_sub_col = "#FF9F0A" if "EARLY" in d["delta_flip"] else "#5CE1E6"
+                o_sub_col = "#FFA726" if "EARLY" in d["delta_flip"] else "#64E8FF"
 
                 s_val, s_col = d["raw_sig"], d["raw_col"]
                 s_sub = (
@@ -2543,40 +2536,40 @@ def render_dual_hud():
                 )
 
                 if d["futures_trend"] == "LONG BIAS":
-                    g_val, g_col, g_sub = "[GO LONG 🚀]", "#30D158", d["oi_interp"]
+                    g_val, g_col, g_sub = "[GO LONG 🚀]", "#34E86C", d["oi_interp"]
                     insight, insight_col = (
-                        ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9F0A")
+                        ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FFA726")
                         if "EARLY" in d["delta_flip"]
-                        else ("✅ Strong Buyers in control. Hold Dips.", "#30D158")
+                        else ("✅ Strong Buyers in control. Hold Dips.", "#34E86C")
                     )
                 elif d["futures_trend"] == "SHORT BIAS":
-                    g_val, g_col, g_sub = "[GO SHORT 🚨]", "#FF453A", d["oi_interp"]
+                    g_val, g_col, g_sub = "[GO SHORT 🚨]", "#FF554A", d["oi_interp"]
                     insight, insight_col = (
-                        ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9F0A")
+                        ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FFA726")
                         if "EARLY" in d["delta_flip"]
-                        else ("🚨 Heavy Sellers pushing down. Sell Rises.", "#FF453A")
+                        else ("🚨 Heavy Sellers pushing down. Sell Rises.", "#FF554A")
                     )
                 else:
                     g_val, g_col, g_sub = "[HOLD/WAIT]", "#FFFFFF", d["oi_interp"]
                     if "EARLY" in d["delta_flip"]:
-                        insight, insight_col = "⚡ Smart Flow Reversing! Get ready.", "#FF9F0A"
+                        insight, insight_col = "⚡ Smart Flow Reversing! Get ready.", "#FFA726"
                     elif d["squeeze"]:
-                        insight, insight_col = "⚠️ Squeeze Alert! Big move preparing.", "#FF9F0A"
+                        insight, insight_col = "⚠️ Squeeze Alert! Big move preparing.", "#FFA726"
 
                 if d["trap"]:
-                    insight, insight_col = "⚠️ FAKE ORDER BOOK! TRAP AVOIDED.", "#FF375F"
+                    insight, insight_col = "⚠️ FAKE ORDER BOOK! TRAP AVOIDED.", "#FF4D79"
 
         st.markdown(
             f"""
             <div class="sn-glass-strip">
                 <div class="sn-blk-cell">
                     <div class="sn-blk-title">LTP</div>
-                    <div class="sn-blk-val" style="color:#64E8FF;">{p_val}</div>
+                    <div class="sn-blk-val" style="color:#70EEFF;">{p_val}</div>
                     <div class="sn-blk-sub" style="color:{p_sub_col};">{p_sub}</div>
                 </div>
                 <div class="sn-blk-cell">
                     <div class="sn-blk-title">VWAP / Z</div>
-                    <div class="sn-blk-val" style="color:#FFD60A;">{v_val}</div>
+                    <div class="sn-blk-val" style="color:#FFD84D;">{v_val}</div>
                     <div class="sn-blk-sub" style="color:{v_sub_col};">{v_sub}</div>
                 </div>
                 <div class="sn-blk-cell">
@@ -2587,12 +2580,12 @@ def render_dual_hud():
                 <div class="sn-blk-cell">
                     <div class="sn-blk-title">TREND</div>
                     <div class="sn-blk-val" style="color:{g_col};">{g_val}</div>
-                    <div class="sn-blk-sub" style="color:rgba(255,255,255,0.58);">{g_sub}</div>
+                    <div class="sn-blk-sub" style="color:#D4DCEB;">{g_sub}</div>
                 </div>
                 <div class="sn-blk-cell">
                     <div class="sn-blk-title">RADAR</div>
                     <div class="sn-blk-val" style="color:{s_col};">{html_lib.escape(str(s_val))}</div>
-                    <div class="sn-blk-sub" style="color:rgba(255,255,255,0.48);">{html_lib.escape(str(s_sub))}</div>
+                    <div class="sn-blk-sub" style="color:#D4DCEB;">{html_lib.escape(str(s_sub))}</div>
                 </div>
             </div>
             """,
@@ -2611,33 +2604,33 @@ def render_dual_hud():
                     s_p = d["asks"][i]["price"] / 100.0 if i < len(d["asks"]) else 0.0
                     s_q = d["asks"][i]["quantity"] if i < len(d["asks"]) else 0
                     depth_rows += (
-                        f"<tr><td style='color:#30D158'>{b_q}</td><td style='color:#30D158'>{b_p:.1f}</td>"
-                        f"<td style='color:#FF453A'>{s_p:.1f}</td><td style='color:#FF453A'>{s_q}</td></tr>"
+                        f"<tr><td style='color:#34E86C'>{b_q}</td><td style='color:#34E86C'>{b_p:.1f}</td>"
+                        f"<td style='color:#FF554A'>{s_p:.1f}</td><td style='color:#FF554A'>{s_q}</td></tr>"
                     )
                 basis_txt = "--" if d["basis"] is None else f"{d['basis']:+.1f}%"
                 va_txt = f"{d['vah']:.1f}/{d['val']:.1f}" if d["vah"] > 0 else "--"
                 conf_val = d.get("conf", 0)
-                conf_col = "#30D158" if conf_val >= 60 else ("#FFD60A" if conf_val >= 45 else "#FF453A")
+                conf_col = "#34E86C" if conf_val >= 60 else ("#FFD84D" if conf_val >= 45 else "#FF554A")
 
                 st.markdown(
                     f"""
                     <div class="sn-glass-panel">
                         <table width="100%" style="border:none;">
                             <tr>
-                                <td width="48%" valign="top" style="line-height:1.5;">
+                                <td width="48%" valign="top" style="line-height:1.55;">
                                     <span style="color:{d['t_col']};font-size:12px;font-weight:700;">{d['trend_t']}</span><br>
-                                    <span style="color:rgba(255,255,255,0.68);">» Res: {base+5} | Sup: {base-5}</span><br>
-                                    <span style="color:{'#FF453A' if d.get('stale') else '#30D158'};font-size:10px;font-weight:600;">FEED: {'STALE' if d.get('stale') else 'LIVE'}</span>
-                                    <span style="color:rgba(255,255,255,0.25);"> | </span><span style="color:rgba(255,255,255,0.68);font-size:10px;">VA: {va_txt}</span>
-                                    <span style="color:rgba(255,255,255,0.25);"> | </span><span style="color:rgba(255,255,255,0.68);font-size:10px;">BASIS: {basis_txt}</span><br>
-                                    <span style="color:rgba(255,255,255,0.5);font-size:10px;">CONF:</span>
+                                    <span style="color:#D4DCEB;">» Res: {base+5} | Sup: {base-5}</span><br>
+                                    <span style="color:{'#FF554A' if d.get('stale') else '#34E86C'};font-size:10px;font-weight:700;">FEED: {'STALE' if d.get('stale') else 'LIVE'}</span>
+                                    <span style="color:#64748B;"> | </span><span style="color:#D4DCEB;font-size:10px;">VA: {va_txt}</span>
+                                    <span style="color:#64748B;"> | </span><span style="color:#D4DCEB;font-size:10px;">BASIS: {basis_txt}</span><br>
+                                    <span style="color:#CBD5E1;font-size:10px;">CONF:</span>
                                     <b style="color:{conf_col};font-size:10.5px;"> {conf_val}%</b>
-                                    <span style="color:rgba(255,255,255,0.25);"> | </span><span style="color:rgba(255,255,255,0.68);font-size:10px;">ATR: {d.get('atr', 0.0):.2f}</span><br>
-                                    <span style="color:rgba(255,255,255,0.48);font-size:10px;">{html_lib.escape(str(d.get('reason', '')))[:36]}</span><br><br>
-                                    <span style="color:{insight_col};font-size:11px;"><b>{insight}</b></span>
+                                    <span style="color:#64748B;"> | </span><span style="color:#D4DCEB;font-size:10px;">ATR: {d.get('atr', 0.0):.2f}</span><br>
+                                    <span style="color:#CBD5E1;font-size:10px;">{html_lib.escape(str(d.get('reason', '')))[:36]}</span><br><br>
+                                    <span style="color:{insight_col};font-size:11.5px;"><b>{insight}</b></span>
                                 </td>
-                                <td width="52%" valign="top" style="border-left:1px solid rgba(255,255,255,0.1);padding-left:10px;">
-                                    <div style="text-align:center;color:#FFD60A;font-size:10px;font-weight:700;letter-spacing:0.5px;margin-bottom:4px;">LIVE MARKET DEPTH</div>
+                                <td width="52%" valign="top" style="border-left:1px solid rgba(255,255,255,0.16);padding-left:10px;">
+                                    <div style="text-align:center;color:#FFD84D;font-size:10.5px;font-weight:700;letter-spacing:0.5px;margin-bottom:4px;">LIVE MARKET DEPTH</div>
                                     <table class="sn-depth-tbl">
                                         <tr><th>B.QTY</th><th>BID</th><th>ASK</th><th>S.QTY</th></tr>
                                         {depth_rows}
@@ -2651,14 +2644,13 @@ def render_dual_hud():
                 )
             else:
                 st.markdown(
-                    "<div class='sn-glass-panel' style='text-align:center;color:rgba(255,255,255,0.48);padding:26px;'>Upar contract select karke <b>▶ START BOTH</b> dabayein (Live Market Depth & Radar yahin aayega).</div>",
+                    "<div class='sn-glass-panel' style='text-align:center;color:#D4DCEB;padding:26px;'>Upar contract select karke <b>▶ START BOTH</b> dabayein (Live Market Depth & Radar yahin aayega).</div>",
                     unsafe_allow_html=True,
                 )
 
         with st_macro:
             st.markdown(f"<div class='sn-glass-panel'>{sn['macro_html']}</div>", unsafe_allow_html=True)
 
-        # Bottom VisionOS Glass Ticker
         lvls = sn["all_levels"]
         piv = lvls.get("PIV", 0.0)
         ltp_cur = d["ltp"] if (d and "ltp" in d) else 0.0
@@ -2674,7 +2666,7 @@ def render_dual_hud():
         st.markdown(
             f"""
             <div class="sn-glass-footer">
-                <span style="color:rgba(255,255,255,0.68);">{html_lib.escape(piv_txt)}</span>
+                <span style="color:#E2E8F0;">{html_lib.escape(piv_txt)}</span>
                 <span style="color:{sn['global_col']};font-weight:700;">{html_lib.escape(sn['global_txt'])}</span>
                 <span style="color:{sn['news_col']};">{html_lib.escape(sn['news_txt'])}</span>
             </div>
