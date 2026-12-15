@@ -90,10 +90,10 @@ st.markdown(
         div[data-testid="stButton"] > button {
             border-radius: 999px !important;
             font-weight: 700 !important;
-            font-size: 12px !important;
+            font-size: 11.5px !important;
             letter-spacing: 0.3px !important;
-            height: 38px !important;
-            padding: 0 16px !important;
+            height: 36px !important;
+            padding: 0 14px !important;
             transition: all 0.2s ease !important;
             backdrop-filter: blur(18px) saturate(160%) !important;
             -webkit-backdrop-filter: blur(18px) saturate(160%) !important;
@@ -104,7 +104,7 @@ st.markdown(
             background: linear-gradient(135deg, rgba(48, 209, 88, 0.92), rgba(10, 132, 255, 0.92)) !important;
             color: #FFFFFF !important;
             border: 1px solid rgba(255, 255, 255, 0.34) !important;
-            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
+            box-shadow: 0 6px 18px rgba(10, 132, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.38) !important;
         }
         div[data-testid="stButton"] > button[kind="primary"]:hover {
             filter: brightness(1.1);
@@ -137,7 +137,7 @@ st.markdown(
             border: 1px solid rgba(255, 255, 255, 0.24) !important;
             border-radius: 12px !important;
             color: #FFFFFF !important;
-            min-height: 38px !important;
+            min-height: 36px !important;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
@@ -241,25 +241,30 @@ st.markdown(
             -webkit-backdrop-filter: blur(22px) saturate(170%);
             border: 1px solid var(--glass-border);
             border-top-color: var(--glass-border-top);
-            border-radius: 16px;
-            padding: 7px 13px;
-            margin-bottom: 8px;
+            border-radius: 14px;
+            padding: 7px 12px;
+            height: 36px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .vg-card-name {
-            font-size: 12px;
+            font-size: 11.5px;
             font-weight: 700;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
             color: #FFFFFF;
+            white-space: nowrap;
         }
         .vg-card-sub {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
             color: var(--accent-cyan);
             font-variant-numeric: tabular-nums;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            margin-left: 8px;
         }
 
         /* --- V19 GLASS ELEMENTS --- */
@@ -520,6 +525,11 @@ def get_secret(key: str, default: str = "") -> str:
     except Exception:
         pass
     return os.environ.get(key, default).strip()
+
+
+def get_password_secret() -> str:
+    """Supports both PASSWORD (V19) and PWD (SuperNova v3) in Secrets/env."""
+    return get_secret("PASSWORD") or get_secret("PWD")
 
 
 def log_sn_error(context_name: str):
@@ -2048,7 +2058,7 @@ class SuperNovaV3Engine:
 
 
 # =========================================================
-# 5. SINGLE SHARED ANGEL ONE HUB (NO DUAL-LOGIN COLLISION)
+# 5. SINGLE SHARED ANGEL ONE HUB (INDEPENDENT ENGINE CONTROL)
 # =========================================================
 class SharedAngelHub:
     def __init__(self, v19: NGEngineV19, sn: SuperNovaV3Engine):
@@ -2059,8 +2069,15 @@ class SharedAngelHub:
         self.lock = threading.RLock()
         self.running = False
         self.is_connecting = False
+        self.want_v19 = False
+        self.want_sn = False
+
+        self.smart_api = None
+        self.jwt_token = None
+        self.feed_token = None
         self.sws = None
         self.ws_thread = None
+        self.stop_event = threading.Event()
 
         self.api_key = ""
         self.client_code = ""
@@ -2069,22 +2086,25 @@ class SharedAngelHub:
         self.token = ""
         self.symbol = ""
         self.label = ""
-
-        self.jwt_token = None
-        self.feed_token = None
         self.last_ws_log_ts = 0.0
 
-    def start(
-        self, token: str, symbol: str, label: str, api_key: str, client_code: str, password: str, totp_secret: str
+    def start_engine(
+        self,
+        which: str,
+        token: str,
+        symbol: str,
+        label: str,
+        api_key: str,
+        client_code: str,
+        password: str,
+        totp_secret: str,
     ):
         with self.lock:
-            if self.is_connecting or self.running:
-                return
             missing = [
                 name for name, val in [
                     ("API_KEY", api_key),
                     ("CLIENT_CODE", client_code),
-                    ("PASSWORD", password),
+                    ("PASSWORD/PWD", password),
                     ("TOTP_SECRET", totp_secret),
                 ]
                 if not val
@@ -2092,7 +2112,29 @@ class SharedAngelHub:
             if missing:
                 msg = f"Missing credentials: {', '.join(missing)}"
                 self.v19.write_log(msg)
-                self.sn._emit_sys(f"MISSING {missing[0]}", "#FF554A")
+                if which == "sn":
+                    self.sn._emit_sys(f"MISSING {missing[0]}", "#FF554A")
+                return
+
+            if which == "v19":
+                if self.v19.system_live or self.v19.is_connecting:
+                    return
+                self.want_v19 = True
+                self.v19.is_connecting = True
+            elif which == "sn":
+                if self.sn.system_live or self.sn.is_connecting:
+                    return
+                self.want_sn = True
+                self.sn.is_connecting = True
+                self.sn._emit_sys("CONNECTING...", "#FFA726")
+
+            # If shared session is already live for this contract, reuse it directly
+            if self.running and self.smart_api and self.jwt_token and self.token == str(token):
+                threading.Thread(target=self._attach_engine, args=(which,), daemon=True).start()
+                return
+
+            # If login is already in progress, _init_and_run will pick up want_v19/want_sn
+            if self.is_connecting:
                 return
 
             self.token = str(token)
@@ -2103,48 +2145,82 @@ class SharedAngelHub:
             self.password = password
             self.totp_secret = totp_secret
             self.is_connecting = True
-            self.v19.is_connecting = True
-            self.sn.is_connecting = True
-            self.sn._emit_sys("CONNECTING...", "#FFA726")
+            self.stop_event.clear()
 
         threading.Thread(target=self._init_and_run, daemon=True).start()
 
-    def stop(self):
+    def _attach_engine(self, which: str):
+        try:
+            if which == "v19" and self.want_v19:
+                self.v19.init_with_session(self.smart_api, self.token, self.symbol)
+            elif which == "sn" and self.want_sn:
+                self.sn.init_with_session(self.api_key, self.jwt_token, self.token, self.label)
+        except Exception as e:
+            self.v19.write_log(f"Attach Error ({which}): {e}")
+            with self.lock:
+                if which == "v19":
+                    self.want_v19 = False
+                    self.v19.is_connecting = False
+                elif which == "sn":
+                    self.want_sn = False
+                    self.sn.is_connecting = False
+
+    def stop_engine(self, which: str):
+        sws_ref = None
         with self.lock:
-            self.running = False
-            self.is_connecting = False
-            sws_ref = self.sws
-            self.sws = None
+            if which == "v19":
+                self.want_v19 = False
+            elif which == "sn":
+                self.want_sn = False
+
+        if which == "v19":
+            self.v19.mark_stopped()
+        elif which == "sn":
+            self.sn.mark_stopped()
+
+        with self.lock:
+            if not self.want_v19 and not self.want_sn:
+                self.running = False
+                self.is_connecting = False
+                self.stop_event.set()
+                sws_ref = self.sws
+                self.sws = None
+                self.smart_api = None
+                self.jwt_token = None
+                self.feed_token = None
+
         if sws_ref is not None:
             try:
                 sws_ref.close_connection()
             except Exception:
                 pass
-        self.v19.mark_stopped()
-        self.sn.mark_stopped()
 
     def reconnect(self):
         with self.lock:
-            if not self.token or self.is_connecting:
+            if not self.token or self.is_connecting or (not self.want_v19 and not self.want_sn):
                 return
-        self.v19.write_log("Resetting Shared Angel One Connection...")
-        self.sn._emit_sys("HARD RESET...", "#FF554A")
-        threading.Thread(target=self._bg_reconnect, daemon=True).start()
-
-    def _bg_reconnect(self):
-        with self.lock:
             self.running = False
+            self.stop_event.set()
             sws_ref = self.sws
             self.sws = None
             self.is_connecting = True
-            self.v19.is_connecting = True
-            self.sn.is_connecting = True
+            if self.want_v19:
+                self.v19.is_connecting = True
+            if self.want_sn:
+                self.sn.is_connecting = True
+                self.sn._emit_sys("HARD RESET...", "#FF554A")
+
+        self.v19.write_log("Resetting Shared Angel One Connection...")
+        threading.Thread(target=self._bg_reconnect, args=(sws_ref,), daemon=True).start()
+
+    def _bg_reconnect(self, sws_ref):
         if sws_ref is not None:
             try:
                 sws_ref.close_connection()
             except Exception:
                 pass
         time.sleep(1.0)
+        self.stop_event.clear()
         self._init_and_run()
 
     def _init_and_run(self):
@@ -2158,37 +2234,58 @@ class SharedAngelHub:
             if not data or data.get("status") is False:
                 err_msg = data.get("message", "Login Failed") if isinstance(data, dict) else "Login Failed"
                 self.v19.write_log(f"Login Failed: {err_msg}")
-                self.sn._emit_sys("AUTH FAILED", "#FF554A")
+                if self.want_sn:
+                    self.sn._emit_sys("AUTH FAILED", "#FF554A")
                 with self.lock:
                     self.is_connecting = False
+                    self.want_v19 = False
+                    self.want_sn = False
                     self.v19.is_connecting = False
                     self.sn.is_connecting = False
                 return
 
-            self.jwt_token = data["data"]["jwtToken"]
-            self.feed_token = smart_api.getfeedToken()
+            with self.lock:
+                self.smart_api = smart_api
+                self.jwt_token = data["data"]["jwtToken"]
+                self.feed_token = smart_api.getfeedToken()
+                init_v19 = self.want_v19
+                init_sn = self.want_sn
 
-            self.v19.init_with_session(smart_api, self.token, self.symbol)
-            self.sn.init_with_session(self.api_key, self.jwt_token, self.token, self.label)
+            if init_v19:
+                self.v19.init_with_session(self.smart_api, self.token, self.symbol)
+            if init_sn:
+                self.sn.init_with_session(self.api_key, self.jwt_token, self.token, self.label)
+
+            # Handle second engine requested while first was initializing
+            with self.lock:
+                late_v19 = self.want_v19 and not self.v19.system_live
+                late_sn = self.want_sn and not self.sn.system_live
+            if late_v19:
+                self.v19.init_with_session(self.smart_api, self.token, self.symbol)
+            if late_sn:
+                self.sn.init_with_session(self.api_key, self.jwt_token, self.token, self.label)
 
             with self.lock:
-                self.running = True
+                self.running = self.want_v19 or self.want_sn
                 self.is_connecting = False
 
-            if self.ws_thread is None or not self.ws_thread.is_alive():
+            if self.running and (self.ws_thread is None or not self.ws_thread.is_alive()):
                 self.ws_thread = threading.Thread(target=self._ws_loop, daemon=True)
                 self.ws_thread.start()
         except Exception as e:
             self.v19.write_log(f"Shared Init Error: {e}")
-            self.sn._emit_sys("INIT ERROR", "#FF554A")
+            if self.want_sn:
+                self.sn._emit_sys("INIT ERROR", "#FF554A")
             with self.lock:
                 self.is_connecting = False
                 self.running = False
+                self.want_v19 = False
+                self.want_sn = False
                 self.v19.is_connecting = False
                 self.sn.is_connecting = False
 
     def _ws_loop(self):
-        while self.running:
+        while self.running and not self.stop_event.is_set():
             try:
                 sws = SmartWebSocketV2(self.jwt_token, self.api_key, self.client_code, self.feed_token)
                 with self.lock:
@@ -2238,7 +2335,7 @@ class SharedAngelHub:
                     self.sws = None
 
             if self.running:
-                time.sleep(5.0)
+                self.stop_event.wait(5.0)
 
 
 # =========================================================
@@ -2256,17 +2353,17 @@ v19_engine, sn_engine, angel_hub = get_system()
 
 with st.sidebar:
     st.subheader("Angel One & EIA Settings")
-    st.caption("Streamlit Secrets se auto-load hota hai, ya neeche manually daalein:")
+    st.caption("Secrets me PASSWORD ya PWD dono supported hain:")
     in_api_key = st.text_input("API Key", value=get_secret("API_KEY"), type="password")
     in_client_code = st.text_input("Client Code", value=get_secret("CLIENT_CODE"))
-    in_password = st.text_input("MPIN / Password", value=get_secret("PASSWORD"), type="password")
+    in_password = st.text_input("MPIN / Password (PASSWORD or PWD)", value=get_password_secret(), type="password")
     in_totp = st.text_input("TOTP Secret", value=get_secret("TOTP_SECRET"), type="password")
     in_eia_key = st.text_input("EIA API Key", value=get_secret("EIA_API_KEY"), type="password")
     voice_enabled = st.toggle("V19 Browser Voice Alerts", value=True)
 
 eff_api_key = in_api_key.strip() or get_secret("API_KEY")
 eff_client_code = in_client_code.strip() or get_secret("CLIENT_CODE")
-eff_password = in_password.strip() or get_secret("PASSWORD")
+eff_password = in_password.strip() or get_password_secret()
 eff_totp = in_totp.strip() or get_secret("TOTP_SECRET")
 eff_eia_key = in_eia_key.strip() or get_secret("EIA_API_KEY")
 sn_engine.set_eia_key(eff_eia_key)
@@ -2276,7 +2373,7 @@ if "last_played_seq" not in st.session_state:
 
 
 # =========================================================
-# 7. UNIFIED VISIONOS GLASS TOP BAR + SIDE-BY-SIDE HUD
+# 7. UNIFIED CONTRACT BAR + SEPARATE START/STOP DUAL HUD
 # =========================================================
 @st.fragment(run_every=1.0)
 def render_dual_hud():
@@ -2307,10 +2404,11 @@ def render_dual_hud():
         unsafe_allow_html=True,
     )
 
+    # Single Common Contract Dropdown + Reset Button
     contract_map = {f"NATURALGAS {exp}": (tok, sym) for exp, tok, sym in sn["contracts"]}
     contract_labels = list(contract_map.keys()) if contract_map else ["Fetching MCX Contracts..."]
 
-    tb1, tb2, tb3 = st.columns([3.4, 1.3, 0.85], gap="small")
+    tb1, tb2 = st.columns([4.4, 1.0], gap="small")
     with tb1:
         sel_label = st.selectbox(
             "MCX Contract",
@@ -2320,28 +2418,8 @@ def render_dual_hud():
             label_visibility="collapsed",
         )
     with tb2:
-        if not any_live:
-            btn_lbl = "CONNECTING..." if any_conn else "▶ START BOTH"
-            if st.button(
-                btn_lbl,
-                key="master_start",
-                disabled=(not contract_map or any_conn),
-                use_container_width=True,
-                type="primary",
-            ):
-                sel_token, sel_symbol = contract_map[sel_label]
-                angel_hub.start(
-                    sel_token, sel_symbol or sel_label, sel_label,
-                    eff_api_key, eff_client_code, eff_password, eff_totp,
-                )
-                st.rerun()
-        else:
-            if st.button("■ STOP BOTH", key="master_stop", use_container_width=True, type="secondary"):
-                angel_hub.stop()
-                st.rerun()
-    with tb3:
         if st.button(
-            "⟳ RESET",
+            "⟳ RESET FEED",
             key="master_reset",
             disabled=not any_live,
             use_container_width=True,
@@ -2354,19 +2432,40 @@ def render_dual_hud():
     col_left, col_right = st.columns([1.0, 1.38], gap="medium")
 
     # -----------------------------------------------------
-    # LEFT PANEL: V19 MCX NG CALIBRATED HUD
+    # LEFT PANEL: V19 MCX NG CALIBRATED HUD (OWN START/STOP)
     # -----------------------------------------------------
     with col_left:
         active_sym = snap["ng_symbol"] if snap["ng_token"] else sel_label
-        st.markdown(
-            f"""
-            <div class="vg-card-title">
-                <span class="vg-card-name">V19 CALIBRATED HUD</span>
-                <span class="vg-card-sub">{html_lib.escape(str(active_sym))}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        lh1, lh2 = st.columns([2.35, 1.15], gap="small")
+        with lh1:
+            st.markdown(
+                f"""
+                <div class="vg-card-title">
+                    <span class="vg-card-name">V19 HUD</span>
+                    <span class="vg-card-sub">{html_lib.escape(str(active_sym))}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with lh2:
+            if not snap["system_live"]:
+                if st.button(
+                    "CONN..." if snap["is_connecting"] else "▶ START V19",
+                    key="v19_start",
+                    disabled=(not contract_map or snap["is_connecting"]),
+                    use_container_width=True,
+                    type="primary",
+                ):
+                    sel_token, sel_symbol = contract_map[sel_label]
+                    angel_hub.start_engine(
+                        "v19", sel_token, sel_symbol or sel_label, sel_label,
+                        eff_api_key, eff_client_code, eff_password, eff_totp,
+                    )
+                    st.rerun()
+            else:
+                if st.button("■ STOP V19", key="v19_stop", use_container_width=True, type="secondary"):
+                    angel_hub.stop_engine("v19")
+                    st.rerun()
 
         t_live, t_matrix, t_logs = st.tabs(["LIVE HUD", "MATRIX", "LOGS & NEWS"])
 
@@ -2438,7 +2537,7 @@ def render_dual_hud():
         with t_matrix:
             if not snap["all_levels"]:
                 st.markdown(
-                    "<div class='sn-glass-panel' style='text-align:center;color:#CBD5E1;padding:18px;'>Upar <b>▶ START BOTH</b> dabane ke baad Matrix levels load honge.</div>",
+                    "<div class='sn-glass-panel' style='text-align:center;color:#CBD5E1;padding:18px;'><b>▶ START V19</b> dabane ke baad Matrix levels load honge.</div>",
                     unsafe_allow_html=True,
                 )
             else:
@@ -2490,18 +2589,39 @@ def render_dual_hud():
             )
 
     # -----------------------------------------------------
-    # RIGHT PANEL: SUPERNOVA V3 TERMINAL
+    # RIGHT PANEL: SUPERNOVA V3 TERMINAL (OWN START/STOP)
     # -----------------------------------------------------
     with col_right:
-        st.markdown(
-            f"""
-            <div class="vg-card-title">
-                <span class="vg-card-name">SUPERNOVA TERMINAL</span>
-                <span class="vg-card-sub">BUILD {APP_VERSION.upper()}</span>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
+        rh1, rh2 = st.columns([2.8, 1.1], gap="small")
+        with rh1:
+            st.markdown(
+                f"""
+                <div class="vg-card-title">
+                    <span class="vg-card-name">SUPERNOVA TERMINAL</span>
+                    <span class="vg-card-sub">BUILD {APP_VERSION.upper()}</span>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+        with rh2:
+            if not sn["system_live"]:
+                if st.button(
+                    "CONN..." if sn["is_connecting"] else "▶ START SN v3",
+                    key="sn_start",
+                    disabled=(not contract_map or sn["is_connecting"]),
+                    use_container_width=True,
+                    type="primary",
+                ):
+                    sel_token, sel_symbol = contract_map[sel_label]
+                    angel_hub.start_engine(
+                        "sn", sel_token, sel_symbol or sel_label, sel_label,
+                        eff_api_key, eff_client_code, eff_password, eff_totp,
+                    )
+                    st.rerun()
+            else:
+                if st.button("■ STOP SN v3", key="sn_stop", use_container_width=True, type="secondary"):
+                    angel_hub.stop_engine("sn")
+                    st.rerun()
 
         p_val, p_sub, p_sub_col = "0.00", "PnL: 0", "#FFFFFF"
         v_val, v_sub, v_sub_col = "0.00", "Z: +0.0σ", "#FFD84D"
@@ -2644,7 +2764,7 @@ def render_dual_hud():
                 )
             else:
                 st.markdown(
-                    "<div class='sn-glass-panel' style='text-align:center;color:#D4DCEB;padding:26px;'>Upar contract select karke <b>▶ START BOTH</b> dabayein (Live Market Depth & Radar yahin aayega).</div>",
+                    "<div class='sn-glass-panel' style='text-align:center;color:#D4DCEB;padding:26px;'>Contract select karke <b>▶ START SN v3</b> dabayein (Live Market Depth & Radar yahin aayega).</div>",
                     unsafe_allow_html=True,
                 )
 
