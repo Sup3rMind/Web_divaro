@@ -34,8 +34,8 @@ st.markdown(
     """
     <style>
         :root {
-            --glass-bg: rgba(10, 16, 30, 0.84);
-            --glass-card: rgba(12, 19, 35, 0.80);
+            --glass-bg: #000000;
+            --glass-card: #000000;
             --glass-border: rgba(0, 245, 255, 0.24);
             --glass-border-top: rgba(0, 245, 255, 0.45);
             --cyan: #00F5FF;
@@ -48,19 +48,21 @@ st.markdown(
             --muted: #CBD5E1;
         }
 
-        html, body, .stApp {
+        html, body, #root, .stApp, .main,
+        [data-testid="stAppViewContainer"],
+        [data-testid="stMain"],
+        [data-testid="stMainBlockContainer"],
+        [data-testid="stBottom"],
+        [data-testid="stToolbar"] {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
             color: var(--text) !important;
-            background:
-                radial-gradient(circle at 14% 8%, rgba(0, 245, 255, 0.16) 0%, transparent 42%),
-                radial-gradient(circle at 86% 14%, rgba(0, 255, 136, 0.12) 0%, transparent 40%),
-                radial-gradient(circle at 50% 94%, rgba(120, 40, 255, 0.18) 0%, transparent 50%),
-                linear-gradient(165deg, #04070E 0%, #081020 55%, #050914 100%) !important;
-            background-attachment: fixed !important;
+            background: #000000 !important;
+            background-color: #000000 !important;
+            background-image: none !important;
         }
 
         header[data-testid="stHeader"] {
-            background: rgba(5, 9, 18, 0.84) !important;
+            background: #000000 !important;
             backdrop-filter: blur(12px) !important;
             border-bottom: 1px solid rgba(0, 245, 255, 0.16) !important;
         }
@@ -81,13 +83,13 @@ st.markdown(
 
         /* --- SIDEBAR --- */
         section[data-testid="stSidebar"] {
-            background: rgba(8, 13, 26, 0.97) !important;
+            background: #000000 !important;
             backdrop-filter: blur(28px) saturate(160%) !important;
             border-right: 1px solid var(--glass-border) !important;
         }
         section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
         section[data-testid="stSidebar"] input {
-            background: #0D172B !important;
+            background: #000000 !important;
             color: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
             border: 1px solid rgba(0, 245, 255, 0.35) !important;
@@ -123,13 +125,13 @@ st.markdown(
         }
         div[data-testid="stButton"] button[kind="secondary"],
         div[data-testid="stDownloadButton"] button {
-            background: rgba(14, 24, 46, 0.92) !important;
+            background: #000000 !important;
             border: 1px solid rgba(0, 245, 255, 0.42) !important;
             box-shadow: 0 0 12px rgba(0, 245, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
         }
         div[data-testid="stButton"] button[kind="secondary"]:hover,
         div[data-testid="stDownloadButton"] button:hover {
-            background: rgba(20, 36, 66, 0.98) !important;
+            background: #121212 !important;
             border-color: #00F5FF !important;
             box-shadow: 0 0 18px rgba(0, 245, 255, 0.42) !important;
         }
@@ -142,13 +144,14 @@ st.markdown(
             opacity: 1 !important;
         }
 
-        /* --- NEON DARK SELECTBOX (FIXED WHITE DISABLED STATE) --- */
+        /* --- NEON JET BLACK SELECTBOX (FIXED WHITE DISABLED STATE) --- */
         div[data-testid="stSelectbox"] div[data-baseweb="select"],
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div[aria-disabled="true"],
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] [aria-disabled="true"],
+        div[data-testid="stSelectbox"] [data-baseweb="select"] *,
         div[data-testid="stSelectbox"] [data-baseweb="base-input"] {
-            background-color: #0B1428 !important;
-            background: #0B1428 !important;
+            background-color: #000000 !important;
+            background: #000000 !important;
             border-radius: 12px !important;
             min-height: 37px !important;
             height: 37px !important;
@@ -163,8 +166,8 @@ st.markdown(
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] input {
-            background: transparent !important;
-            background-color: transparent !important;
+            background: #000000 !important;
+            background-color: #000000 !important;
             color: #00F5FF !important;
             -webkit-text-fill-color: #00F5FF !important;
             font-weight: 700 !important;
@@ -177,12 +180,12 @@ st.markdown(
         }
         div[data-baseweb="popover"],
         div[data-baseweb="popover"] ul[role="listbox"] {
-            background-color: #0A1224 !important;
+            background-color: #000000 !important;
             border: 1px solid rgba(0, 245, 255, 0.40) !important;
             border-radius: 12px !important;
         }
         div[data-baseweb="popover"] li[role="option"] {
-            background-color: #0A1224 !important;
+            background-color: #000000 !important;
             color: #FFFFFF !important;
             font-size: 12.5px !important;
             font-weight: 600 !important;
@@ -196,7 +199,7 @@ st.markdown(
         /* --- BRIGHT NEON SEGMENTED PILL TAB BAR --- */
         div[data-testid="stTabs"] [role="tablist"],
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-            background: rgba(12, 22, 42, 0.85) !important;
+            background: #000000 !important;
             border: 1px solid rgba(0, 245, 255, 0.32) !important;
             border-radius: 999px !important;
             padding: 4px !important;
@@ -251,7 +254,7 @@ st.markdown(
 
         /* --- LAYER 1: NEON COMPACT MARKET BAR --- */
         .vg-market-bar {
-            background: linear-gradient(135deg, rgba(16, 28, 52, 0.88), rgba(10, 17, 32, 0.90));
+            background: #000000;
             backdrop-filter: blur(22px) saturate(180%);
             -webkit-backdrop-filter: blur(22px) saturate(180%);
             border: 1px solid rgba(0, 245, 255, 0.34);
@@ -302,7 +305,7 @@ st.markdown(
             max-width: 580px;
         }
         .vg-stat-pill {
-            background: rgba(8, 16, 32, 0.85);
+            background: #000000;
             border: 1px solid rgba(0, 245, 255, 0.28);
             border-radius: 10px;
             padding: 5px 8px;
@@ -330,7 +333,7 @@ st.markdown(
 
         /* --- LAYER 2: NEON DUAL-ENGINE HERO CARD --- */
         .vg-hero-card {
-            background: linear-gradient(155deg, rgba(16, 26, 48, 0.86), rgba(9, 15, 28, 0.90));
+            background: #000000;
             backdrop-filter: blur(24px) saturate(185%);
             -webkit-backdrop-filter: blur(24px) saturate(185%);
             border: 1px solid rgba(0, 245, 255, 0.30);
@@ -388,7 +391,7 @@ st.markdown(
         }
         /* --- BRIGHT NEON FLOW BAR --- */
         .vg-flow-box {
-            background: rgba(7, 13, 26, 0.85);
+            background: #000000;
             border: 1px solid rgba(0, 245, 255, 0.32);
             border-radius: 11px;
             padding: 7px 10px;
@@ -436,7 +439,7 @@ st.markdown(
             gap: 6px;
         }
         .vg-sn-mini {
-            background: rgba(8, 15, 30, 0.86);
+            background: #000000;
             border: 1px solid rgba(0, 245, 255, 0.24);
             border-radius: 10px;
             padding: 6px 9px;
@@ -541,7 +544,7 @@ st.markdown(
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(8, 16, 32, 0.85);
+            background: #000000;
             border: 1px solid rgba(0, 245, 255, 0.22);
             border-radius: 9px;
             padding: 5px 10px;
@@ -551,7 +554,7 @@ st.markdown(
             font-variant-numeric: tabular-nums;
         }
         .vg-log-box {
-            background: rgba(5, 9, 18, 0.94);
+            background: #000000;
             border: 1px solid rgba(0, 245, 255, 0.30);
             border-radius: 12px;
             padding: 9px 11px;
@@ -565,7 +568,7 @@ st.markdown(
             word-break: break-word;
         }
         .vg-footer-bar {
-            background: linear-gradient(135deg, rgba(14, 24, 46, 0.88), rgba(8, 14, 28, 0.92));
+            background: #000000;
             backdrop-filter: blur(18px);
             border: 1px solid rgba(0, 245, 255, 0.34);
             border-radius: 13px;
@@ -609,7 +612,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_4_neon_header_fix"
+HUB_BUILD_VER = "v6_6_pure_jet_black"
 
 
 def now_ist() -> datetime.datetime:
