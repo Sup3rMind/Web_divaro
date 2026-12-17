@@ -34,76 +34,76 @@ st.markdown(
     """
     <style>
         :root {
-            --glass-bg: rgba(14, 20, 34, 0.78);
-            --glass-card: rgba(16, 23, 38, 0.74);
-            --glass-border: rgba(255, 255, 255, 0.13);
-            --glass-border-top: rgba(255, 255, 255, 0.24);
-            --cyan: #64E8FF;
-            --green: #34E86C;
-            --red: #FF554A;
-            --gold: #FFD84D;
-            --amber: #FFA726;
+            --glass-bg: rgba(10, 16, 30, 0.84);
+            --glass-card: rgba(12, 19, 35, 0.80);
+            --glass-border: rgba(0, 245, 255, 0.24);
+            --glass-border-top: rgba(0, 245, 255, 0.45);
+            --cyan: #00F5FF;
+            --green: #00FF88;
+            --red: #FF3B5C;
+            --gold: #FFE600;
+            --amber: #FF9E00;
             --text: #FFFFFF;
-            --sub: #CBD5E1;
-            --muted: #94A3B8;
+            --sub: #E2E8F0;
+            --muted: #CBD5E1;
         }
 
         html, body, .stApp {
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
             color: var(--text) !important;
             background:
-                radial-gradient(circle at 14% 8%, rgba(46, 134, 222, 0.22) 0%, transparent 40%),
-                radial-gradient(circle at 86% 14%, rgba(0, 210, 211, 0.16) 0%, transparent 38%),
-                radial-gradient(circle at 50% 94%, rgba(95, 39, 205, 0.18) 0%, transparent 48%),
-                linear-gradient(165deg, #050810 0%, #0A1120 55%, #060A14 100%) !important;
+                radial-gradient(circle at 14% 8%, rgba(0, 245, 255, 0.16) 0%, transparent 42%),
+                radial-gradient(circle at 86% 14%, rgba(0, 255, 136, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 50% 94%, rgba(120, 40, 255, 0.18) 0%, transparent 50%),
+                linear-gradient(165deg, #04070E 0%, #081020 55%, #050914 100%) !important;
             background-attachment: fixed !important;
         }
 
         header[data-testid="stHeader"] {
-            background: rgba(8, 13, 24, 0.72) !important;
-            backdrop-filter: blur(10px) !important;
-            height: 2.6rem !important;
+            background: rgba(5, 9, 18, 0.84) !important;
+            backdrop-filter: blur(12px) !important;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.16) !important;
         }
 
+        /* Generous top padding so control bar & buttons NEVER get half-hidden under Streamlit header */
         .block-container {
-            padding-top: 2.65rem !important;
-            padding-bottom: 2.4rem !important;
-            padding-left: 0.85rem !important;
-            padding-right: 0.85rem !important;
-            max-width: 960px !important;
+            padding-top: 4.4rem !important;
+            padding-bottom: 2.8rem !important;
+            padding-left: 1.0rem !important;
+            padding-right: 1.0rem !important;
+            max-width: 1080px !important;
             margin: 0 auto !important;
         }
 
-        /* Tighten default Streamlit vertical block spacing for compact cockpit */
         div[data-testid="stVerticalBlock"] {
-            gap: 0.42rem !important;
+            gap: 0.48rem !important;
         }
 
         /* --- SIDEBAR --- */
         section[data-testid="stSidebar"] {
-            background: rgba(10, 15, 28, 0.96) !important;
+            background: rgba(8, 13, 26, 0.97) !important;
             backdrop-filter: blur(28px) saturate(160%) !important;
             border-right: 1px solid var(--glass-border) !important;
         }
         section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
         section[data-testid="stSidebar"] input {
-            background: #111C33 !important;
-            color: #F8FAFC !important;
-            -webkit-text-fill-color: #F8FAFC !important;
-            border: 1px solid #334155 !important;
+            background: #0D172B !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+            border: 1px solid rgba(0, 245, 255, 0.35) !important;
             border-radius: 8px !important;
         }
 
-        /* --- COMPACT BUTTONS & DOWNLOAD BUTTONS --- */
+        /* --- NEON BUTTONS & DOWNLOAD BUTTONS --- */
         div[data-testid="stButton"] button,
         div[data-testid="stDownloadButton"] button {
             border-radius: 999px !important;
-            font-weight: 700 !important;
-            font-size: 11px !important;
-            letter-spacing: 0.25px !important;
-            height: 31px !important;
-            min-height: 31px !important;
-            padding: 0 10px !important;
+            font-weight: 800 !important;
+            font-size: 12.5px !important;
+            letter-spacing: 0.35px !important;
+            height: 37px !important;
+            min-height: 37px !important;
+            padding: 0 14px !important;
             transition: all 0.16s ease !important;
             backdrop-filter: blur(16px) !important;
             color: #FFFFFF !important;
@@ -111,278 +111,305 @@ st.markdown(
             white-space: nowrap !important;
         }
         div[data-testid="stButton"] button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(48, 209, 88, 0.90), rgba(10, 132, 255, 0.90)) !important;
-            border: 1px solid rgba(255, 255, 255, 0.30) !important;
-            box-shadow: 0 4px 14px rgba(10, 132, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+            background: linear-gradient(135deg, #00E676, #00B8FF) !important;
+            border: 1px solid rgba(0, 255, 136, 0.70) !important;
+            box-shadow: 0 0 16px rgba(0, 245, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
         }
         div[data-testid="stButton"] button[kind="primary"]:hover {
-            filter: brightness(1.08);
+            filter: brightness(1.12);
             transform: translateY(-1px);
+            box-shadow: 0 0 22px rgba(0, 245, 255, 0.58) !important;
         }
         div[data-testid="stButton"] button[kind="secondary"],
         div[data-testid="stDownloadButton"] button {
-            background: #111C33 !important;
-            border: 1px solid #334155 !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+            background: rgba(14, 24, 46, 0.92) !important;
+            border: 1px solid rgba(0, 245, 255, 0.42) !important;
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
         }
         div[data-testid="stButton"] button[kind="secondary"]:hover,
         div[data-testid="stDownloadButton"] button:hover {
-            background: #1E293B !important;
-            border-color: #38BDF8 !important;
+            background: rgba(20, 36, 66, 0.98) !important;
+            border-color: #00F5FF !important;
+            box-shadow: 0 0 18px rgba(0, 245, 255, 0.42) !important;
         }
         div[data-testid="stButton"] button:disabled {
-            background: rgba(255, 255, 255, 0.055) !important;
-            color: rgba(255, 255, 255, 0.42) !important;
-            -webkit-text-fill-color: rgba(255, 255, 255, 0.42) !important;
-            border: 1px solid rgba(255, 255, 255, 0.10) !important;
-            box-shadow: none !important;
+            background: rgba(0, 255, 136, 0.12) !important;
+            color: #00FF88 !important;
+            -webkit-text-fill-color: #00FF88 !important;
+            border: 1px solid rgba(0, 255, 136, 0.45) !important;
+            box-shadow: 0 0 12px rgba(0, 255, 136, 0.18) !important;
+            opacity: 1 !important;
         }
 
-        /* --- COMPACT SELECTBOX DARK GLASS (INCLUDING DISABLED STATE) --- */
+        /* --- NEON DARK SELECTBOX (FIXED WHITE DISABLED STATE) --- */
         div[data-testid="stSelectbox"] div[data-baseweb="select"],
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div[aria-disabled="true"],
         div[data-testid="stSelectbox"] [data-baseweb="base-input"] {
-            background-color: #0F172A !important;
-            background: #0F172A !important;
-            border-color: #334155 !important;
-            border-radius: 10px !important;
-            color: #F8FAFC !important;
-            min-height: 31px !important;
-            height: 31px !important;
+            background-color: #0B1428 !important;
+            background: #0B1428 !important;
+            border-radius: 12px !important;
+            min-height: 37px !important;
+            height: 37px !important;
             opacity: 1 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-            border: 1px solid #334155 !important;
+            border: 1px solid rgba(0, 245, 255, 0.48) !important;
+            box-shadow: 0 0 12px rgba(0, 245, 255, 0.18) !important;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
         }
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] input {
-            color: #F8FAFC !important;
-            -webkit-text-fill-color: #F8FAFC !important;
-            font-weight: 600 !important;
-            font-size: 11.5px !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            color: #00F5FF !important;
+            -webkit-text-fill-color: #00F5FF !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
+            text-shadow: 0 0 8px rgba(0, 245, 255, 0.35) !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
-            fill: #94A3B8 !important;
+            fill: #00F5FF !important;
+            background: transparent !important;
         }
         div[data-baseweb="popover"],
         div[data-baseweb="popover"] ul[role="listbox"] {
-            background-color: #0F172A !important;
-            border: 1px solid #334155 !important;
-            border-radius: 10px !important;
+            background-color: #0A1224 !important;
+            border: 1px solid rgba(0, 245, 255, 0.40) !important;
+            border-radius: 12px !important;
         }
         div[data-baseweb="popover"] li[role="option"] {
-            background-color: #0F172A !important;
-            color: #E2E8F0 !important;
-            font-size: 11.5px !important;
+            background-color: #0A1224 !important;
+            color: #FFFFFF !important;
+            font-size: 12.5px !important;
+            font-weight: 600 !important;
         }
         div[data-baseweb="popover"] li[role="option"]:hover,
         div[data-baseweb="popover"] li[aria-selected="true"] {
-            background-color: #1E293B !important;
-            color: #38BDF8 !important;
+            background-color: rgba(0, 245, 255, 0.16) !important;
+            color: #00F5FF !important;
         }
 
-        /* --- COMPACT SEGMENTED PILL TAB BAR --- */
+        /* --- BRIGHT NEON SEGMENTED PILL TAB BAR --- */
+        div[data-testid="stTabs"] [role="tablist"],
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-            background: rgba(255, 255, 255, 0.065);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            border-radius: 999px;
-            padding: 3px;
-            gap: 3px;
-            margin-top: 2px;
-            margin-bottom: 6px;
-            justify-content: space-between;
+            background: rgba(12, 22, 42, 0.85) !important;
+            border: 1px solid rgba(0, 245, 255, 0.32) !important;
+            border-radius: 999px !important;
+            padding: 4px !important;
+            gap: 4px !important;
+            margin-top: 4px !important;
+            margin-bottom: 8px !important;
+            justify-content: space-between !important;
+            box-shadow: 0 0 14px rgba(0, 245, 255, 0.14) !important;
         }
         div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
             display: none !important;
         }
+        div[data-testid="stTabs"] button[role="tab"],
         div[data-testid="stTabs"] button[data-baseweb="tab"] {
-            flex: 1;
+            flex: 1 !important;
             border-radius: 999px !important;
-            padding: 3px 8px !important;
-            height: 27px !important;
-            font-size: 10.5px !important;
-            font-weight: 700 !important;
-            letter-spacing: 0.4px !important;
-            color: #CBD5E1 !important;
+            padding: 5px 12px !important;
+            height: 32px !important;
+            font-size: 12px !important;
+            font-weight: 800 !important;
+            letter-spacing: 0.5px !important;
+            color: #E2E8F0 !important;
             opacity: 1 !important;
             background: transparent !important;
-            border: none !important;
+            border: 1px solid transparent !important;
         }
+        div[data-testid="stTabs"] button[role="tab"] p,
+        div[data-testid="stTabs"] button[role="tab"] *,
         div[data-testid="stTabs"] button[data-baseweb="tab"] p,
         div[data-testid="stTabs"] button[data-baseweb="tab"] * {
-            color: #CBD5E1 !important;
-            -webkit-text-fill-color: #CBD5E1 !important;
-            font-weight: 700 !important;
-            font-size: 10.5px !important;
+            color: #E2E8F0 !important;
+            -webkit-text-fill-color: #E2E8F0 !important;
+            font-weight: 800 !important;
+            font-size: 12px !important;
             opacity: 1 !important;
         }
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-            background: rgba(255, 255, 255, 0.18) !important;
-            color: #FFFFFF !important;
-            border: 1px solid rgba(255, 255, 255, 0.24) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px rgba(0, 0, 0, 0.24) !important;
+            background: rgba(0, 245, 255, 0.20) !important;
+            color: #00F5FF !important;
+            border: 1px solid rgba(0, 245, 255, 0.65) !important;
+            box-shadow: 0 0 14px rgba(0, 245, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
         }
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p,
+        div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
-            color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
+            color: #00F5FF !important;
+            -webkit-text-fill-color: #00F5FF !important;
+            text-shadow: 0 0 8px rgba(0, 245, 255, 0.65) !important;
         }
 
-        /* --- LAYER 1: SINGLE-ROW COMPACT MARKET BAR --- */
+        /* --- LAYER 1: NEON COMPACT MARKET BAR --- */
         .vg-market-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.085), rgba(14, 21, 36, 0.78));
-            backdrop-filter: blur(22px) saturate(175%);
-            -webkit-backdrop-filter: blur(22px) saturate(175%);
-            border: 1px solid var(--glass-border);
-            border-top-color: var(--glass-border-top);
-            border-radius: 14px;
-            padding: 7px 11px;
-            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            background: linear-gradient(135deg, rgba(16, 28, 52, 0.88), rgba(10, 17, 32, 0.90));
+            backdrop-filter: blur(22px) saturate(180%);
+            -webkit-backdrop-filter: blur(22px) saturate(180%);
+            border: 1px solid rgba(0, 245, 255, 0.34);
+            border-top-color: rgba(0, 245, 255, 0.60);
+            border-radius: 15px;
+            padding: 8px 13px;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 10px;
+            gap: 12px;
             flex-wrap: wrap;
         }
         .vg-mkt-left {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 9px;
             flex-wrap: wrap;
         }
         .vg-sym-title {
-            font-size: 12.5px;
+            font-size: 14.5px;
             font-weight: 800;
-            letter-spacing: 0.35px;
+            letter-spacing: 0.4px;
             color: #FFFFFF;
+            text-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
             white-space: nowrap;
         }
         .vg-status-row {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: 5px;
         }
         .vg-mini-badge {
-            font-size: 9.5px;
-            font-weight: 700;
-            padding: 2px 7px;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.075);
-            border: 1px solid rgba(255, 255, 255, 0.13);
-            color: #E2E8F0;
+            background: rgba(0, 245, 255, 0.10);
+            border: 1px solid rgba(0, 245, 255, 0.32);
+            color: #FFFFFF;
             white-space: nowrap;
         }
         .vg-pill-strip {
             display: grid;
-            grid-template-columns: repeat(4, minmax(96px, 1fr));
-            gap: 5px;
+            grid-template-columns: repeat(4, minmax(108px, 1fr));
+            gap: 7px;
             flex: 1;
-            max-width: 520px;
+            max-width: 580px;
         }
         .vg-stat-pill {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 9px;
-            padding: 3px 7px;
+            background: rgba(8, 16, 32, 0.85);
+            border: 1px solid rgba(0, 245, 255, 0.28);
+            border-radius: 10px;
+            padding: 5px 8px;
             text-align: center;
             font-variant-numeric: tabular-nums;
             min-width: 0;
+            box-shadow: inset 0 0 10px rgba(0, 245, 255, 0.06);
         }
         .vg-stat-lbl {
-            font-size: 8.5px;
-            font-weight: 700;
-            color: #94A3B8;
-            letter-spacing: 0.45px;
-            line-height: 1.1;
+            font-size: 10px;
+            font-weight: 800;
+            color: #CBD5E1;
+            letter-spacing: 0.5px;
+            line-height: 1.15;
         }
         .vg-stat-val {
-            font-size: 12px;
-            font-weight: 800;
+            font-size: 15px;
+            font-weight: 900;
             line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 0 10px currentColor;
         }
 
-        /* --- LAYER 2: COMPACT DUAL-ENGINE HERO CARD --- */
+        /* --- LAYER 2: NEON DUAL-ENGINE HERO CARD --- */
         .vg-hero-card {
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(13, 19, 33, 0.82));
-            backdrop-filter: blur(24px) saturate(180%);
-            -webkit-backdrop-filter: blur(24px) saturate(180%);
-            border: 1px solid var(--glass-border);
-            border-top-color: var(--glass-border-top);
-            border-radius: 16px;
-            padding: 9px 11px;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+            background: linear-gradient(155deg, rgba(16, 26, 48, 0.86), rgba(9, 15, 28, 0.90));
+            backdrop-filter: blur(24px) saturate(185%);
+            -webkit-backdrop-filter: blur(24px) saturate(185%);
+            border: 1px solid rgba(0, 245, 255, 0.30);
+            border-top-color: rgba(0, 245, 255, 0.55);
+            border-radius: 18px;
+            padding: 11px 13px;
+            box-shadow: 0 0 24px rgba(0, 245, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
         }
         .vg-conf-banner {
-            border-radius: 10px;
-            padding: 5px 10px;
-            margin-bottom: 8px;
+            border-radius: 11px;
+            padding: 7px 12px;
+            margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: 0.45px;
-            border-width: 1px;
+            font-size: 13.5px;
+            font-weight: 900;
+            letter-spacing: 0.55px;
+            border-width: 1.5px;
             border-style: solid;
+            text-shadow: 0 0 10px currentColor;
+            box-shadow: 0 0 16px rgba(0, 245, 255, 0.16);
         }
         .vg-dual-grid {
             display: grid;
             grid-template-columns: 1fr 1.12fr;
-            gap: 11px;
+            gap: 13px;
             align-items: stretch;
         }
         .vg-eng-col {
             min-width: 0;
         }
         .vg-eng-col-right {
-            border-left: 1px solid rgba(255, 255, 255, 0.11);
-            padding-left: 11px;
+            border-left: 1px solid rgba(0, 245, 255, 0.22);
+            padding-left: 13px;
         }
         .vg-eng-head {
-            font-size: 9.5px;
+            font-size: 11px;
             font-weight: 800;
             letter-spacing: 0.55px;
-            color: #94A3B8;
-            margin-bottom: 3px;
+            color: #E2E8F0;
+            margin-bottom: 4px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .vg-eng-signal {
-            font-size: 14.5px;
-            font-weight: 800;
-            line-height: 1.15;
-            margin-bottom: 6px;
-            letter-spacing: 0.2px;
+            font-size: 18px;
+            font-weight: 900;
+            line-height: 1.18;
+            margin-bottom: 8px;
+            letter-spacing: 0.3px;
             word-break: break-word;
+            text-shadow: 0 0 12px currentColor;
         }
+        /* --- BRIGHT NEON FLOW BAR --- */
         .vg-flow-box {
-            background: rgba(255, 255, 255, 0.048);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            border-radius: 9px;
-            padding: 5px 8px;
-            margin-bottom: 6px;
+            background: rgba(7, 13, 26, 0.85);
+            border: 1px solid rgba(0, 245, 255, 0.32);
+            border-radius: 11px;
+            padding: 7px 10px;
+            margin-bottom: 8px;
+            box-shadow: inset 0 0 12px rgba(0, 245, 255, 0.08);
         }
         .vg-flow-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 10px;
-            font-weight: 700;
-            margin-bottom: 4px;
+            font-size: 12px;
+            font-weight: 800;
+            margin-bottom: 6px;
             font-variant-numeric: tabular-nums;
+            text-shadow: 0 0 8px currentColor;
         }
         .vg-flow-track {
-            height: 6px;
+            height: 10px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.18);
             overflow: hidden;
         }
         .vg-flow-fill {
@@ -393,167 +420,173 @@ st.markdown(
         .vg-pill-wrap {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
+            gap: 5px;
         }
         .vg-chk-pill {
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 9px;
-            font-weight: 700;
-            padding: 2px 6px;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 8px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.13);
+            border: 1px solid rgba(255, 255, 255, 0.20);
         }
         .vg-sn-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 5px;
+            gap: 6px;
         }
         .vg-sn-mini {
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 9px;
-            padding: 4px 7px;
+            background: rgba(8, 15, 30, 0.86);
+            border: 1px solid rgba(0, 245, 255, 0.24);
+            border-radius: 10px;
+            padding: 6px 9px;
             font-variant-numeric: tabular-nums;
             min-width: 0;
         }
         .vg-sn-mini-lbl {
-            font-size: 8.5px;
-            font-weight: 700;
-            color: #94A3B8;
-            letter-spacing: 0.4px;
-            line-height: 1.1;
+            font-size: 10px;
+            font-weight: 800;
+            color: #CBD5E1;
+            letter-spacing: 0.45px;
+            line-height: 1.15;
         }
         .vg-sn-mini-val {
-            font-size: 10.5px;
-            font-weight: 800;
-            line-height: 1.25;
-            margin-top: 1px;
+            font-size: 13px;
+            font-weight: 900;
+            line-height: 1.3;
+            margin-top: 2px;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
+            text-shadow: 0 0 9px currentColor;
         }
         .vg-warn-strip {
-            margin-top: 5px;
-            font-size: 9.5px;
-            font-weight: 700;
-            padding: 2.5px 7px;
-            border-radius: 7px;
+            margin-top: 7px;
+            font-size: 11px;
+            font-weight: 800;
+            padding: 4px 8px;
+            border-radius: 8px;
             text-align: center;
+            letter-spacing: 0.4px;
         }
 
-        /* --- LAYER 3: COMPACT TAB CONTENT PANELS --- */
+        /* --- LAYER 3: BRIGHT NEON TAB CONTENT PANELS --- */
         .vg-depth-layout {
             display: grid;
             grid-template-columns: 1.25fr 1fr;
-            gap: 8px;
+            gap: 10px;
             align-items: stretch;
         }
         .vg-glass-panel {
             background: var(--glass-card);
-            backdrop-filter: blur(20px) saturate(170%);
-            -webkit-backdrop-filter: blur(20px) saturate(170%);
-            border: 1px solid var(--glass-border);
-            border-top-color: var(--glass-border-top);
-            border-radius: 14px;
-            padding: 8px 11px;
+            backdrop-filter: blur(20px) saturate(175%);
+            -webkit-backdrop-filter: blur(20px) saturate(175%);
+            border: 1px solid rgba(0, 245, 255, 0.26);
+            border-top-color: rgba(0, 245, 255, 0.48);
+            border-radius: 15px;
+            padding: 10px 13px;
             color: #FFFFFF;
-            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            box-shadow: 0 0 18px rgba(0, 245, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.14);
         }
         .vg-panel-hdr {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 10px;
+            font-size: 11.5px;
             font-weight: 800;
-            letter-spacing: 0.45px;
-            color: #CBD5E1;
-            margin-bottom: 5px;
-            padding-bottom: 4px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+            letter-spacing: 0.5px;
+            color: #FFFFFF;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.20);
         }
         .vg-depth-tbl {
             width: 100%;
             border-collapse: collapse;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10.5px;
+            font-size: 12.5px;
             font-variant-numeric: tabular-nums;
         }
         .vg-depth-tbl th {
-            color: #94A3B8;
-            font-size: 9.5px;
-            font-weight: 700;
-            padding: 2px 4px 4px 4px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            color: #CBD5E1;
+            font-size: 10.5px;
+            font-weight: 800;
+            padding: 3px 5px 5px 5px;
+            border-bottom: 1px solid rgba(0, 245, 255, 0.18);
         }
         .vg-depth-tbl td {
-            padding: 2.5px 5px;
-            font-weight: 700;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            padding: 3.5px 6px;
+            font-weight: 800;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            text-shadow: 0 0 7px currentColor;
         }
         .vg-depth-foot {
-            margin-top: 5px;
-            padding-top: 4px;
-            border-top: 1px solid rgba(255, 255, 255, 0.09);
+            margin-top: 7px;
+            padding-top: 5px;
+            border-top: 1px solid rgba(0, 245, 255, 0.18);
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 5px;
+            gap: 6px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 9.5px;
-            font-weight: 700;
+            font-size: 11.5px;
+            font-weight: 800;
         }
         .vg-matrix-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
-            gap: 5px;
+            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+            gap: 6px;
         }
         .vg-matrix-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.05);
-            border: 1px solid rgba(255, 255, 255, 0.10);
-            border-radius: 8px;
-            padding: 4px 8px;
+            background: rgba(8, 16, 32, 0.85);
+            border: 1px solid rgba(0, 245, 255, 0.22);
+            border-radius: 9px;
+            padding: 5px 10px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10.5px;
+            font-size: 12px;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
         }
         .vg-log-box {
-            background: rgba(7, 11, 20, 0.90);
-            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: rgba(5, 9, 18, 0.94);
+            border: 1px solid rgba(0, 245, 255, 0.30);
             border-radius: 12px;
-            padding: 8px 10px;
-            height: 170px;
+            padding: 9px 11px;
+            height: 185px;
             overflow-y: auto;
             font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
-            font-size: 10.5px;
-            line-height: 1.45;
+            font-size: 11.5px;
+            line-height: 1.5;
             color: #FFFFFF;
             white-space: pre-wrap;
             word-break: break-word;
         }
         .vg-footer-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(14, 19, 32, 0.80));
+            background: linear-gradient(135deg, rgba(14, 24, 46, 0.88), rgba(8, 14, 28, 0.92));
             backdrop-filter: blur(18px);
-            border: 1px solid var(--glass-border);
-            border-radius: 12px;
-            padding: 6px 11px;
+            border: 1px solid rgba(0, 245, 255, 0.34);
+            border-radius: 13px;
+            padding: 8px 13px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10px;
+            font-size: 11.5px;
+            font-weight: 700;
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
+            box-shadow: 0 0 16px rgba(0, 245, 255, 0.14);
         }
 
         @media (max-width: 720px) {
-            .block-container { padding-bottom: 5.5rem !important; }
+            .block-container { padding-top: 4.2rem !important; padding-bottom: 5.5rem !important; }
             .vg-pill-strip { grid-template-columns: repeat(2, 1fr); max-width: 100%; }
             .vg-dual-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
             .vg-eng-col-right { padding-left: 8px; }
-            .vg-eng-signal { font-size: 12.5px; }
+            .vg-eng-signal { font-size: 14px; }
             .vg-sn-grid { grid-template-columns: 1fr; }
             .vg-depth-layout { grid-template-columns: 1fr; }
         }
@@ -576,7 +609,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_3_compact_oi_pct"
+HUB_BUILD_VER = "v6_4_neon_header_fix"
 
 
 def now_ist() -> datetime.datetime:
@@ -727,14 +760,14 @@ class NGEngineV19:
 
                     if "eia" in title_lower or "storage" in title_lower:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH INVENTORY", "#64E8FF"
+                            impact, color = "[+] BULLISH INVENTORY", "#00F5FF"
                         else:
-                            impact, color = "[-] BEARISH INVENTORY", "#64E8FF"
+                            impact, color = "[-] BEARISH INVENTORY", "#00F5FF"
                     else:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH", "#34E86C"
+                            impact, color = "[+] BULLISH", "#00FF88"
                         elif br_score > b_score:
-                            impact, color = "[-] BEARISH", "#FF554A"
+                            impact, color = "[-] BEARISH", "#FF3B5C"
                         else:
                             impact, color = "[=] NEUTRAL", "#FFFFFF"
 
@@ -971,14 +1004,14 @@ class NGEngineV19:
             raw_sig, raw_col = "TRACKING TREND", "#CBD5E1"
             if cond_zone and cond_atr and cond_mom:
                 if signal_dir == "BUY" and cond_vwap_buy:
-                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#34E86C"
+                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#00FF88"
                 elif signal_dir == "SELL" and cond_vwap_sell:
-                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#FF554A"
+                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#FF3B5C"
             elif cond_zone and cond_pre_atr and self.early_warning_active:
                 if signal_dir == "BUY":
-                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#64E8FF"
+                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#00F5FF"
                 elif signal_dir == "SELL":
-                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#FFA726"
+                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#FF9E00"
 
             self.cond_vwap_ok = cond_vwap_buy or cond_vwap_sell
             self.cond_mom = cond_mom
@@ -1299,13 +1332,13 @@ class SuperNovaV3Engine:
 
             if not self.pivots_ready:
                 self.pivot_error = self.pivot_error or "no OHLC received"
-                self._emit_sys("PIVOTS: NO DATA", "#FF554A")
+                self._emit_sys("PIVOTS: NO DATA", "#FF3B5C")
                 if not self.pivot_retry_running:
                     threading.Thread(target=self.pivot_retry_worker, daemon=True).start()
         except Exception as e:
             log_sn_error("Pivot Fetch")
             self.pivot_error = f"pivot fetch failed: {type(e).__name__}"
-            self._emit_sys("PIVOTS: NO DATA", "#FF554A")
+            self._emit_sys("PIVOTS: NO DATA", "#FF3B5C")
 
     def pivot_retry_worker(self):
         if self.pivot_retry_running:
@@ -1424,7 +1457,7 @@ class SuperNovaV3Engine:
                 if self.last_tick_ts and (now - self.last_tick_ts) > 10:
                     if not self.data_stale:
                         self.data_stale = True
-                        self._emit_sys("DATA STALE ⚠️", "#FF554A")
+                        self._emit_sys("DATA STALE ⚠️", "#FF3B5C")
                     if now - self.last_reconnect_ts > 30:
                         self.last_reconnect_ts = now
                         if callable(self.on_reconnect_request):
@@ -1513,9 +1546,9 @@ class SuperNovaV3Engine:
                         def eval_temp(t):
                             dev = t - base_temp
                             if dev <= -3.0:
-                                return f"BULLISH 🚀 [Cold: {t:.1f}°F]", "#34E86C"
+                                return f"BULLISH 🚀 [Cold: {t:.1f}°F]", "#00FF88"
                             elif dev >= 3.0:
-                                return f"BEARISH 📉 [Warm: {t:.1f}°F]", "#FF554A"
+                                return f"BEARISH 📉 [Warm: {t:.1f}°F]", "#FF3B5C"
                             else:
                                 return f"NEUTRAL [Avg: {t:.1f}°F]", "#FFFFFF"
 
@@ -1553,17 +1586,17 @@ class SuperNovaV3Engine:
                                     date_str = records[0]["period"]
                                     eia_html = (
                                         f"<table width='100%' style='font-size:10.5px;border:none;line-height:1.45;'>"
-                                        f"<tr><td style='color:#CBD5E1;'>LATEST ({date_str})</td><td style='color:#34E86C;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
-                                        f"<tr><td style='color:#CBD5E1;'>TOTAL STOR</td><td style='color:#FFD84D;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
+                                        f"<tr><td style='color:#CBD5E1;'>LATEST ({date_str})</td><td style='color:#00FF88;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
+                                        f"<tr><td style='color:#CBD5E1;'>TOTAL STOR</td><td style='color:#FFE600;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
                                         f"</table>"
                                     )
                         else:
-                            eia_html = f"<span style='color:#FF554A;'>EIA API Error: {response.status_code}</span>"
+                            eia_html = f"<span style='color:#FF3B5C;'>EIA API Error: {response.status_code}</span>"
                     if not eia_html:
                         eia_html = "<span style='color:#CBD5E1;'>EIA_API_KEY Secrets me add karein.</span>"
                 except Exception:
                     log_sn_error("EIA Fetcher")
-                    eia_html = "<span style='color:#FF554A;'>Failed to fetch live EIA API.</span>"
+                    eia_html = "<span style='color:#FF3B5C;'>Failed to fetch live EIA API.</span>"
 
                 hardcore_keywords = [
                     "bcf", "storage", "inventory", "draw", "build", "hurricane",
@@ -1609,7 +1642,7 @@ class SuperNovaV3Engine:
                 bear_words = ["down", "fall", "drop", "lower", "loss", "inventory", "warm", "bearish", "plunge", "slump"]
 
                 count = 0
-                top_tag, top_tag_col, top_title_raw = "[INFO]", "#FFD84D", "NO HIGH-IMPACT MACRO TRIGGERS"
+                top_tag, top_tag_col, top_title_raw = "[INFO]", "#FFE600", "NO HIGH-IMPACT MACRO TRIGGERS"
                 total_macro_score = 0.0
 
                 for t in all_titles:
@@ -1635,11 +1668,11 @@ class SuperNovaV3Engine:
                     total_macro_score += score
 
                     if score > 0:
-                        prefix, tag_txt, t_col = "<span style='color:#34E86C;font-weight:bold;'>[BULL]</span>", "[BULL]", "#34E86C"
+                        prefix, tag_txt, t_col = "<span style='color:#00FF88;font-weight:bold;'>[BULL]</span>", "[BULL]", "#00FF88"
                     elif score < 0:
-                        prefix, tag_txt, t_col = "<span style='color:#FF554A;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#FF554A"
+                        prefix, tag_txt, t_col = "<span style='color:#FF3B5C;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#FF3B5C"
                     else:
-                        prefix, tag_txt, t_col = "<span style='color:#FFD84D;font-weight:bold;'>[INFO]</span>", "[INFO]", "#FFD84D"
+                        prefix, tag_txt, t_col = "<span style='color:#FFE600;font-weight:bold;'>[INFO]</span>", "[INFO]", "#FFE600"
 
                     safe_t = html_lib.escape(t)
                     disp_t = safe_t[:54] + "..." if len(safe_t) > 54 else safe_t
@@ -1667,7 +1700,7 @@ class SuperNovaV3Engine:
                             self.news_buckets[_b] += 1
                 buckets_html = (
                     " ".join(
-                        f"<span style='color:#CBD5E1'>{b}:</span><b style='color:#64E8FF'>{v}</b>"
+                        f"<span style='color:#CBD5E1'>{b}:</span><b style='color:#00F5FF'>{v}</b>"
                         for b, v in self.news_buckets.items() if v
                     )
                     or "<span style='color:#94A3B8'>no sector hit</span>"
@@ -1680,16 +1713,16 @@ class SuperNovaV3Engine:
                     f"<table width='100%' style='border:none;font-size:11px;'>"
                     f"<tr>"
                     f"<td width='50%' valign='top' style='border-right:1px solid rgba(255,255,255,0.14);padding-right:10px;line-height:1.55;'>"
-                    f"  <span style='color:#64E8FF;font-weight:700;'>☁️ 1-3D WEATHER:</span> "
+                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 1-3D WEATHER:</span> "
                     f"  <span style='color:{w1_col};font-weight:700;'>{w1_impact}</span><br>"
-                    f"  <span style='color:#64E8FF;font-weight:700;'>☁️ 4-7D OUTLOOK:</span> "
+                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 4-7D OUTLOOK:</span> "
                     f"  <span style='color:{w4_col};font-weight:700;'>{w4_impact}</span><br>"
                     f"  <span style='color:#CBD5E1;font-size:10px;'>SECTOR HITS » </span>{buckets_html}<br><br>"
-                    f"  <span style='color:#FFD84D;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
+                    f"  <span style='color:#FFE600;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
                     f"  {eia_html}"
                     f"</td>"
                     f"<td width='50%' valign='top' style='padding-left:10px;'>"
-                    f"  <span style='color:#64E8FF;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
+                    f"  <span style='color:#00F5FF;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
                     f"  <div style='line-height:1.55;margin-top:4px;'>{news_list_html}</div>"
                     f"</td>"
                     f"</tr></table>"
@@ -1758,7 +1791,7 @@ class SuperNovaV3Engine:
                     if sym:
                         self.symbol_by_token[tok] = sym
             if final_list:
-                self._emit_sys("READY", "#64E8FF")
+                self._emit_sys("READY", "#00F5FF")
         except Exception:
             log_sn_error("Fetch Contracts Background")
 
@@ -1814,11 +1847,11 @@ class SuperNovaV3Engine:
                     if len(valid_closes) >= 5:
                         diff = valid_closes[-1] - valid_closes[-5]
                         if diff >= 0.010:
-                            c = "#34E86C"
+                            c = "#00FF88"
                         elif diff <= -0.010:
-                            c = "#FF554A"
+                            c = "#FF3B5C"
                         else:
-                            c = "#FFD84D"
+                            c = "#FFE600"
                         with self.ui_lock:
                             self.ui_global_txt = f"${valid_closes[-1]:.3f}"
                             self.ui_global_col = c
@@ -1827,7 +1860,7 @@ class SuperNovaV3Engine:
                     elif last_ok and time.time() - last_ok > 30:
                         with self.ui_lock:
                             self.ui_global_txt = "NO DATA"
-                            self.ui_global_col = "#FF554A"
+                            self.ui_global_col = "#FF3B5C"
             except Exception:
                 log_sn_error("Sector Trend Fetch")
             time.sleep(3)
@@ -2043,13 +2076,13 @@ class SuperNovaV3Engine:
 
             if c_zone and c_atr and c_mom:
                 if c_vwap_b and self.pcr_val >= 1.0 and is_rising and not self.trap_detected:
-                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#34E86C"
+                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#00FF88"
                 elif c_vwap_s and self.pcr_val <= 1.0 and is_falling and not self.trap_detected:
-                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#FF554A"
+                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#FF3B5C"
             elif c_atr and c_vwap_b and self.pcr_val > 1.2 and self.vwap_zscore > 0.8 and is_rising:
-                raw_sig, raw_col = "MOMENTUM BUY", "#34E86C"
+                raw_sig, raw_col = "MOMENTUM BUY", "#00FF88"
             elif c_atr and c_vwap_s and self.pcr_val < 0.8 and self.vwap_zscore < -0.8 and is_falling:
-                raw_sig, raw_col = "MOMENTUM SELL", "#FF554A"
+                raw_sig, raw_col = "MOMENTUM SELL", "#FF3B5C"
 
             side = 1 if ltp > self.vwap else -1
             conf = 50.0
@@ -2088,7 +2121,7 @@ class SuperNovaV3Engine:
                 else:
                     self.signal_reason = f"conf {self.confidence}% | CVD{'+/−' if cvd_recent != 0 else '0'} | {self.oi_interpretation}"
                 if not actionable:
-                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#FFD84D"
+                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#FFE600"
 
             if raw_sig != "TRACKING TREND" and raw_sig != self.last_logged_sig:
                 self.last_logged_sig = raw_sig
@@ -2151,9 +2184,9 @@ class SuperNovaV3Engine:
             if self.trap_detected:
                 trend_t, t_col = "[TRAP AVOIDED]", "#FF4D79"
             elif bull_prob > 60 and self.pcr_val >= 1.0:
-                trend_t, t_col = "[BULLISH BIAS]", "#34E86C"
+                trend_t, t_col = "[BULLISH BIAS]", "#00FF88"
             elif bear_prob > 60 and self.pcr_val <= 1.0:
-                trend_t, t_col = "[BEARISH BIAS]", "#FF554A"
+                trend_t, t_col = "[BEARISH BIAS]", "#FF3B5C"
             else:
                 trend_t, t_col = "[RANGE BOUND]", "#FFFFFF"
 
@@ -2270,7 +2303,7 @@ class SharedAngelHub:
                 msg = f"Missing credentials: {', '.join(missing)}"
                 self.v19.write_log(msg)
                 if which == "sn":
-                    self.sn._emit_sys(f"MISSING {missing[0]}", "#FF554A")
+                    self.sn._emit_sys(f"MISSING {missing[0]}", "#FF3B5C")
                 return
 
             if which == "v19":
@@ -2283,7 +2316,7 @@ class SharedAngelHub:
                     return
                 self.want_sn = True
                 self.sn.is_connecting = True
-                self.sn._emit_sys("CONNECTING...", "#FFA726")
+                self.sn._emit_sys("CONNECTING...", "#FF9E00")
 
             if self.running and self.smart_api and self.jwt_token and self.token == clean_token:
                 gen = self.session_gen
@@ -2368,7 +2401,7 @@ class SharedAngelHub:
                 self.v19.is_connecting = True
             if self.want_sn:
                 self.sn.is_connecting = True
-                self.sn._emit_sys("HARD RESET...", "#FF554A")
+                self.sn._emit_sys("HARD RESET...", "#FF3B5C")
 
         self.v19.write_log(f"Resetting Shared Angel One Feed ({self.symbol})...")
         self._close_ws_async(sws_ref)
@@ -2400,7 +2433,7 @@ class SharedAngelHub:
                 err_msg = data.get("message", "Login Failed") if isinstance(data, dict) else "Login Failed"
                 self.v19.write_log(f"Login Failed: {err_msg}")
                 if self.want_sn:
-                    self.sn._emit_sys("AUTH FAILED", "#FF554A")
+                    self.sn._emit_sys("AUTH FAILED", "#FF3B5C")
                 with self.lock:
                     if not abort():
                         self.is_connecting = False
@@ -2466,7 +2499,7 @@ class SharedAngelHub:
             if not abort():
                 self.v19.write_log(f"Shared Init Error: {e}")
                 if self.want_sn:
-                    self.sn._emit_sys("INIT ERROR", "#FF554A")
+                    self.sn._emit_sys("INIT ERROR", "#FF3B5C")
                 with self.lock:
                     self.is_connecting = False
                     self.running = False
@@ -2773,19 +2806,19 @@ def compute_confluence(v19_snap: dict, sn_snap: dict, d: dict):
         sn_dir = "NONE"
 
     if v19_dir == "BUY" and sn_dir == "BUY":
-        return "🔥 STRONG BUY CONFLUENCE · 2/2 ALIGNED", "#34E86C", "rgba(52, 232, 108, 0.14)", "rgba(52, 232, 108, 0.65)"
+        return "🔥 STRONG BUY CONFLUENCE · 2/2 ALIGNED", "#00FF88", "rgba(52, 232, 108, 0.14)", "rgba(52, 232, 108, 0.65)"
     if v19_dir == "SELL" and sn_dir == "SELL":
-        return "🔥 STRONG SELL CONFLUENCE · 2/2 ALIGNED", "#FF554A", "rgba(255, 85, 74, 0.14)", "rgba(255, 85, 74, 0.65)"
+        return "🔥 STRONG SELL CONFLUENCE · 2/2 ALIGNED", "#FF3B5C", "rgba(255, 85, 74, 0.14)", "rgba(255, 85, 74, 0.65)"
     if (v19_dir == "BUY" and sn_dir == "SELL") or (v19_dir == "SELL" and sn_dir == "BUY"):
-        return "⚠️ MIXED SIGNALS · ENGINES CONFLICT", "#FFD84D", "rgba(255, 216, 77, 0.12)", "rgba(255, 216, 77, 0.55)"
+        return "⚠️ MIXED SIGNALS · ENGINES CONFLICT", "#FFE600", "rgba(255, 216, 77, 0.12)", "rgba(255, 216, 77, 0.55)"
     if v19_dir == "BUY":
-        return "⚡ V19 BUY ACTIVE · SN v3 WAITING", "#64E8FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
+        return "⚡ V19 BUY ACTIVE · SN v3 WAITING", "#00F5FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
     if v19_dir == "SELL":
-        return "⚡ V19 SELL ACTIVE · SN v3 WAITING", "#FFA726", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
+        return "⚡ V19 SELL ACTIVE · SN v3 WAITING", "#FF9E00", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
     if sn_dir == "BUY":
-        return "⚡ SN v3 LONG ACTIVE · V19 WAITING", "#64E8FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
+        return "⚡ SN v3 LONG ACTIVE · V19 WAITING", "#00F5FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
     if sn_dir == "SELL":
-        return "⚡ SN v3 SHORT ACTIVE · V19 WAITING", "#FFA726", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
+        return "⚡ SN v3 SHORT ACTIVE · V19 WAITING", "#FF9E00", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
     return "⚖️ TRACKING TREND · WAIT FOR CLEAR SETUP", "#CBD5E1", "rgba(255, 255, 255, 0.05)", "rgba(255, 255, 255, 0.16)"
 
 
@@ -2815,7 +2848,7 @@ def render_single_frame_cockpit():
     gl_txt = sn["global_txt"].replace("GL: ", "")
     basis_val = d.get("basis") if (d and not d.get("is_initializing")) else None
     basis_txt = "--" if basis_val is None else f"{basis_val:+.1f}%"
-    basis_col = "#34E86C" if (basis_val is not None and basis_val >= 0) else ("#FF554A" if basis_val is not None else "#CBD5E1")
+    basis_col = "#00FF88" if (basis_val is not None and basis_val >= 0) else ("#FF3B5C" if basis_val is not None else "#CBD5E1")
 
     active_symbol = (
         sn["trade_symbol"] if (sn["system_live"] and sn["trade_symbol"])
@@ -2839,11 +2872,11 @@ def render_single_frame_cockpit():
             <div class="vg-pill-strip">
                 <div class="vg-stat-pill">
                     <div class="vg-stat-lbl">LTP</div>
-                    <div class="vg-stat-val" style="color:#70EEFF;">{ltp_txt}</div>
+                    <div class="vg-stat-val" style="color:#00F5FF;">{ltp_txt}</div>
                 </div>
                 <div class="vg-stat-pill">
                     <div class="vg-stat-lbl">VWAP</div>
-                    <div class="vg-stat-val" style="color:#FFD84D;">{vwap_txt}</div>
+                    <div class="vg-stat-val" style="color:#FFE600;">{vwap_txt}</div>
                 </div>
                 <div class="vg-stat-pill">
                     <div class="vg-stat-lbl">COMEX GL</div>
@@ -2863,47 +2896,47 @@ def render_single_frame_cockpit():
     conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
 
     # V19 side data
-    v19_flow_col = "#34E86C" if snap["pcr_val"] >= 1.2 else ("#FF554A" if snap["pcr_val"] <= 0.8 else "#FFFFFF")
+    v19_flow_col = "#00FF88" if snap["pcr_val"] >= 1.2 else ("#FF3B5C" if snap["pcr_val"] <= 0.8 else "#FFFFFF")
     v19_flow_pct = int(round(snap["pcr_bar_val"] * 100))
     v19_flow_grad = (
-        "linear-gradient(90deg, #34E86C, #64E8FF)"
+        "linear-gradient(90deg, #00FF88, #00F5FF);box-shadow:0 0 14px rgba(0,255,136,0.85)"
         if snap["pcr_val"] >= 1.0
-        else "linear-gradient(90deg, #FF554A, #FFA726)"
+        else "linear-gradient(90deg, #FF3B5C, #FF9E00);box-shadow:0 0 14px rgba(255,59,92,0.85)"
     )
 
-    def _pill(ok: bool, label: str, active_col: str = "#34E86C") -> str:
+    def _pill(ok: bool, label: str, active_col: str = "#00FF88") -> str:
         if ok:
-            return f"<span class='vg-chk-pill' style='color:{active_col};border-color:{active_col};background:rgba(52,232,108,0.12);'>✓ {label}</span>"
-        return f"<span class='vg-chk-pill' style='color:#94A3B8;background:rgba(255,255,255,0.04);'>{label}</span>"
+            return f"<span class='vg-chk-pill' style='color:{active_col};border-color:{active_col};background:rgba(0,255,136,0.16);box-shadow:0 0 10px {active_col}55;text-shadow:0 0 6px {active_col};'>✓ {label}</span>"
+        return f"<span class='vg-chk-pill' style='color:#CBD5E1;background:rgba(255,255,255,0.06);'>{label}</span>"
 
     v19_pills_html = (
         _pill(snap["cond_vwap_ok"], "VWAP")
         + _pill(snap["cond_mom"], "3M")
         + _pill(snap["cond_zone"], f"ZONE {snap['active_zone']}" if snap["active_zone"] else "ZONE")
-        + _pill(snap["cond_pre_atr"], "0.5A", "#64E8FF")
+        + _pill(snap["cond_pre_atr"], "0.5A", "#00F5FF")
         + _pill(snap["cond_atr"], "1.5A")
     )
     if snap["early_warning_active"]:
-        v19_warn_html = f"<div class='vg-warn-strip' style='color:#FFD84D;background:rgba(255,216,77,0.12);border:1px solid rgba(255,216,77,0.45);'>⚠️ {snap['warning_dir']}</div>"
+        v19_warn_html = f"<div class='vg-warn-strip' style='color:#FFE600;background:rgba(255,230,0,0.15);border:1px solid #FFE600;box-shadow:0 0 12px rgba(255,230,0,0.35);text-shadow:0 0 8px rgba(255,230,0,0.65);'>⚠️ {snap['warning_dir']}</div>"
     else:
-        v19_warn_html = "<div class='vg-warn-strip' style='color:#94A3B8;background:rgba(255,255,255,0.04);'>NO EARLY WARNING</div>"
+        v19_warn_html = "<div class='vg-warn-strip' style='color:#CBD5E1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);'>NO EARLY WARNING</div>"
 
     # SuperNova v3 side data (with Option 3: Live OI Change % + Bull/Bear Flow %)
     sn_trend_txt, sn_trend_col = "STANDBY", "#CBD5E1"
     sn_radar_txt, sn_radar_col = sn["sys_msg"], sn["sys_col"]
     sn_conf_val, sn_conf_col = 0, "#CBD5E1"
-    sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#64E8FF"
+    sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#00F5FF"
     sn_flow_txt, sn_flow_col = "1.00 · 50% NEUT", "#E2E8F0"
     sn_pnl_txt, sn_pnl_col = "₹0", "#FFFFFF"
     sn_insight, sn_insight_col = "⚖️ Market Choppy, wait for clear trend.", "#CBD5E1"
 
     if d:
         if d.get("is_initializing"):
-            sn_trend_txt, sn_trend_col = "WARMUP...", "#FFD84D"
+            sn_trend_txt, sn_trend_col = "WARMUP...", "#FFE600"
         else:
             sn_radar_txt, sn_radar_col = d["raw_sig"], d["raw_col"]
             sn_conf_val = int(d.get("conf", 0))
-            sn_conf_col = "#34E86C" if sn_conf_val >= 60 else ("#FFD84D" if sn_conf_val >= 45 else "#FF554A")
+            sn_conf_col = "#00FF88" if sn_conf_val >= 60 else ("#FFE600" if sn_conf_val >= 45 else "#FF3B5C")
 
             # Live OI Change %
             oi_lbl = str(d.get("oi_interp", "NEUTRAL"))
@@ -2914,11 +2947,11 @@ def render_single_frame_cockpit():
             else:
                 sn_oi_txt = f"{oi_lbl} (--%)"
             if "LONG BUILD" in oi_lbl or "SH COVER" in oi_lbl:
-                sn_oi_col = "#34E86C"
+                sn_oi_col = "#00FF88"
             elif "SH BUILD" in oi_lbl or "LONG UNW" in oi_lbl:
-                sn_oi_col = "#FF554A"
+                sn_oi_col = "#FF3B5C"
             else:
-                sn_oi_col = "#64E8FF"
+                sn_oi_col = "#00F5FF"
 
             # Bull / Bear Flow %
             sn_pcr = float(d.get("pcr", 1.0) or 1.0)
@@ -2926,10 +2959,10 @@ def render_single_frame_cockpit():
             bear_p = int(d.get("bear_prob", 50))
             if bull_p > bear_p:
                 sn_flow_txt = f"{sn_pcr:.2f} · {bull_p}% BULL"
-                sn_flow_col = "#34E86C" if bull_p >= 60 else "#64E8FF"
+                sn_flow_col = "#00FF88" if bull_p >= 60 else "#00F5FF"
             elif bear_p > bull_p:
                 sn_flow_txt = f"{sn_pcr:.2f} · {bear_p}% BEAR"
-                sn_flow_col = "#FF554A" if bear_p >= 60 else "#FFA726"
+                sn_flow_col = "#FF3B5C" if bear_p >= 60 else "#FF9E00"
             else:
                 sn_flow_txt = f"{sn_pcr:.2f} · 50% NEUT"
                 sn_flow_col = "#E2E8F0"
@@ -2938,33 +2971,33 @@ def render_single_frame_cockpit():
                 sn_pnl_txt = f"{d['pnl']:+,.0f} · SL {d['sl']:.1f}"
             else:
                 sn_pnl_txt = f"₹{d['pnl']:,.0f}"
-            sn_pnl_col = "#FFFFFF" if d["pnl"] == 0 else ("#34E86C" if d["pnl"] > 0 else "#FF554A")
+            sn_pnl_col = "#FFFFFF" if d["pnl"] == 0 else ("#00FF88" if d["pnl"] > 0 else "#FF3B5C")
 
             if d["futures_trend"] == "LONG BIAS":
-                sn_trend_txt, sn_trend_col = "GO LONG 🚀", "#34E86C"
+                sn_trend_txt, sn_trend_col = "GO LONG 🚀", "#00FF88"
                 sn_insight, sn_insight_col = (
-                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FFA726")
+                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9E00")
                     if "EARLY" in d["delta_flip"]
-                    else ("✅ Strong Buyers in control. Hold Dips.", "#34E86C")
+                    else ("✅ Strong Buyers in control. Hold Dips.", "#00FF88")
                 )
             elif d["futures_trend"] == "SHORT BIAS":
-                sn_trend_txt, sn_trend_col = "GO SHORT 🚨", "#FF554A"
+                sn_trend_txt, sn_trend_col = "GO SHORT 🚨", "#FF3B5C"
                 sn_insight, sn_insight_col = (
-                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FFA726")
+                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9E00")
                     if "EARLY" in d["delta_flip"]
-                    else ("🚨 Heavy Sellers pushing down. Sell Rises.", "#FF554A")
+                    else ("🚨 Heavy Sellers pushing down. Sell Rises.", "#FF3B5C")
                 )
             else:
                 sn_trend_txt, sn_trend_col = "HOLD / WAIT", "#FFFFFF"
                 if "EARLY" in d["delta_flip"]:
-                    sn_insight, sn_insight_col = "⚡ Smart Flow Reversing! Get ready.", "#FFA726"
+                    sn_insight, sn_insight_col = "⚡ Smart Flow Reversing! Get ready.", "#FF9E00"
                 elif d["squeeze"]:
-                    sn_insight, sn_insight_col = "⚠️ Squeeze Alert! Big move preparing.", "#FFA726"
+                    sn_insight, sn_insight_col = "⚠️ Squeeze Alert! Big move preparing.", "#FF9E00"
 
             if d["trap"]:
                 sn_insight, sn_insight_col = "⚠️ FAKE ORDER BOOK! TRAP AVOIDED.", "#FF4D79"
     elif sn["system_live"]:
-        sn_trend_txt, sn_trend_col = "WAITING TICKS", "#64E8FF"
+        sn_trend_txt, sn_trend_col = "WAITING TICKS", "#00F5FF"
 
     st.markdown(
         f"""
@@ -2977,7 +3010,7 @@ def render_single_frame_cockpit():
                 <div class="vg-eng-col">
                     <div class="vg-eng-head">
                         <span>▣ V19 ENGINE</span>
-                        <span style="color:#64E8FF;">ATR 0.8</span>
+                        <span style="color:#00F5FF;">ATR 0.8</span>
                     </div>
                     <div class="vg-eng-signal" style="color:{snap['raw_col']};">
                         {html_lib.escape(str(snap['raw_sig']))}
@@ -3053,10 +3086,10 @@ def render_single_frame_cockpit():
                 aw = int(round((aq / max_q) * 100))
                 depth_rows += (
                     f"<tr>"
-                    f"<td style='color:#34E86C;text-align:left;'>{bq}</td>"
-                    f"<td style='color:#34E86C;text-align:right;background:linear-gradient(to left, rgba(52,232,108,0.20) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
-                    f"<td style='color:#FF554A;text-align:left;background:linear-gradient(to right, rgba(255,85,74,0.20) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
-                    f"<td style='color:#FF554A;text-align:right;'>{aq}</td>"
+                    f"<td style='color:#00FF88;text-align:left;'>{bq}</td>"
+                    f"<td style='color:#00FF88;text-align:right;background:linear-gradient(to left, rgba(0,255,136,0.32) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
+                    f"<td style='color:#FF3B5C;text-align:left;background:linear-gradient(to right, rgba(255,59,92,0.32) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
+                    f"<td style='color:#FF3B5C;text-align:right;'>{aq}</td>"
                     f"</tr>"
                 )
 
@@ -3068,7 +3101,7 @@ def render_single_frame_cockpit():
                     <div class="vg-glass-panel">
                         <div class="vg-panel-hdr">
                             <span>LIVE MARKET DEPTH (5-LVL)</span>
-                            <span style="color:#64E8FF;">SPREAD {spread:.1f}</span>
+                            <span style="color:#00F5FF;">SPREAD {spread:.1f}</span>
                         </div>
                         <table class="vg-depth-tbl">
                             <tr>
@@ -3080,26 +3113,26 @@ def render_single_frame_cockpit():
                             {depth_rows}
                         </table>
                         <div class="vg-depth-foot">
-                            <span style="color:#34E86C;">BID: {tot_b}</span>
-                            <span style="color:#FF554A;">ASK: {tot_a}</span>
-                            <span style="color:#E2E8F0;"><span style="color:#34E86C;">{b_pct}%</span> / <span style="color:#FF554A;">{a_pct}%</span></span>
+                            <span style="color:#00FF88;">BID: {tot_b}</span>
+                            <span style="color:#FF3B5C;">ASK: {tot_a}</span>
+                            <span style="color:#E2E8F0;"><span style="color:#00FF88;">{b_pct}%</span> / <span style="color:#FF3B5C;">{a_pct}%</span></span>
                         </div>
                     </div>
-                    <div class="vg-glass-panel" style="font-size:11px;line-height:1.55;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div class="vg-glass-panel" style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;justify-content:space-between;">
                         <div>
                             <div class="vg-panel-hdr">
                                 <span style="color:{d['t_col']};">{d['trend_t']}</span>
                                 <span style="color:#CBD5E1;">ATR {d.get('atr', 0.0):.2f}</span>
                             </div>
-                            <div style="color:#CBD5E1;font-size:10.5px;">
+                            <div style="color:#F1F5F9;font-size:12px;">
                                 Res: <b>{base+5}</b> · Sup: <b>{base-5}</b><br>
                                 VA: <b>{va_txt}</b> · POC: <b>{d.get('poc_price', 0.0):.1f}</b><br>
-                                Delta: <b style="color:#64E8FF;">{html_lib.escape(str(d.get('delta_flip', '')))}</b>
+                                Delta: <b style="color:#00F5FF;">{html_lib.escape(str(d.get('delta_flip', '')))}</b>
                             </div>
                         </div>
                         <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.09);">
                             <div style="color:{sn_insight_col};font-weight:700;">{sn_insight}</div>
-                            <div style="color:#94A3B8;font-size:9.5px;margin-top:2px;">{html_lib.escape(str(d.get('reason', 'flat')))}</div>
+                            <div style="color:#CBD5E1;font-size:11px;margin-top:3px;">{html_lib.escape(str(d.get('reason', 'flat')))}</div>
                         </div>
                     </div>
                 </div>
@@ -3132,8 +3165,8 @@ def render_single_frame_cockpit():
                     if ltp_val > 0:
                         diff = abs(ltp_val - val)
                         near = diff < snap["zone_buffer"]
-                        col = "#64E8FF" if near else "#E2E8F0"
-                        bdr = "border-color:#64E8FF;background:rgba(100,232,255,0.12);" if near else ""
+                        col = "#00F5FF" if near else "#E2E8F0"
+                        bdr = "border-color:#00F5FF;background:rgba(100,232,255,0.12);" if near else ""
                         val_s = f"{val:.1f} ({diff:.1f})"
                     else:
                         col, bdr, val_s = "#E2E8F0", "", f"{val:.1f}"
@@ -3145,7 +3178,7 @@ def render_single_frame_cockpit():
                     <div class="vg-glass-panel" style="margin-bottom:6px;">
                         <div class="vg-panel-hdr">
                             <span>V19 AUTO-MATRIX LEVELS</span>
-                            <span style="color:#64E8FF;">ZONE ±{snap['zone_buffer']}</span>
+                            <span style="color:#00F5FF;">ZONE ±{snap['zone_buffer']}</span>
                         </div>
                         <div class="vg-matrix-grid">{''.join(items_html)}</div>
                     </div>
@@ -3157,7 +3190,7 @@ def render_single_frame_cockpit():
                 sn_items = []
                 for lvl in ["R3", "R2", "R1", "PIV", "S1", "S2", "S3"]:
                     val = sn_lvls.get(lvl, 0.0)
-                    col = "#FF554A" if lvl.startswith("R") else ("#34E86C" if lvl.startswith("S") else "#FFD84D")
+                    col = "#FF3B5C" if lvl.startswith("R") else ("#00FF88" if lvl.startswith("S") else "#FFE600")
                     sn_items.append(
                         f"<div class='vg-matrix-item'><span style='color:{col};font-weight:800;'>{lvl}</span><span style='color:#FFFFFF;'>{val:.1f}</span></div>"
                     )
@@ -3166,7 +3199,7 @@ def render_single_frame_cockpit():
                     <div class="vg-glass-panel">
                         <div class="vg-panel-hdr">
                             <span>SUPERNOVA v3 DAILY PIVOTS</span>
-                            <span style="color:#34E86C;">ACTIVE</span>
+                            <span style="color:#00FF88;">ACTIVE</span>
                         </div>
                         <div class="vg-matrix-grid">{''.join(sn_items)}</div>
                     </div>
@@ -3250,7 +3283,7 @@ def render_single_frame_cockpit():
         <div class="vg-footer-bar">
             <span style="color:#E2E8F0;font-weight:700;">{html_lib.escape(piv_txt)}</span>
             <span style="color:{sn['news_col']};">{html_lib.escape(sn['news_txt'])}</span>
-            <span style="color:#64E8FF;font-weight:700;">{feed_dot}</span>
+            <span style="color:#00F5FF;font-weight:700;">{feed_dot}</span>
         </div>
         """,
         unsafe_allow_html=True,
