@@ -88,9 +88,9 @@ st.markdown(
             border-radius: 10px !important;
         }
 
-        /* --- BUTTONS & DOWNLOAD BUTTONS --- */
-        div[data-testid="stButton"] > button,
-        div[data-testid="stDownloadButton"] > button {
+        /* --- BUTTONS & DOWNLOAD BUTTONS (DESCENDANT SELECTOR SO TOOLTIP BUTTONS NEVER TURN WHITE) --- */
+        div[data-testid="stButton"] button,
+        div[data-testid="stDownloadButton"] button {
             border-radius: 999px !important;
             font-weight: 700 !important;
             font-size: 11.5px !important;
@@ -103,41 +103,49 @@ st.markdown(
             -webkit-text-fill-color: #FFFFFF !important;
             white-space: nowrap !important;
         }
-        div[data-testid="stButton"] > button[kind="primary"] {
+        div[data-testid="stButton"] button[kind="primary"] {
             background: linear-gradient(135deg, rgba(48, 209, 88, 0.92), rgba(10, 132, 255, 0.92)) !important;
             border: 1px solid rgba(255, 255, 255, 0.34) !important;
             box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
         }
-        div[data-testid="stButton"] > button[kind="primary"]:hover {
+        div[data-testid="stButton"] button[kind="primary"]:hover {
             filter: brightness(1.1);
             transform: translateY(-1px);
         }
-        div[data-testid="stButton"] > button[kind="secondary"],
-        div[data-testid="stDownloadButton"] > button {
+        div[data-testid="stButton"] button[kind="secondary"],
+        div[data-testid="stDownloadButton"] button {
             background: #111C33 !important;
             border: 1px solid #334155 !important;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
         }
-        div[data-testid="stButton"] > button[kind="secondary"]:hover,
-        div[data-testid="stDownloadButton"] > button:hover {
+        div[data-testid="stButton"] button[kind="secondary"]:hover,
+        div[data-testid="stDownloadButton"] button:hover {
             background: #1E293B !important;
             border-color: #38BDF8 !important;
         }
-        div[data-testid="stButton"] > button:disabled {
-            background: rgba(255, 255, 255, 0.05) !important;
-            color: rgba(255, 255, 255, 0.40) !important;
-            -webkit-text-fill-color: rgba(255, 255, 255, 0.40) !important;
-            border: 1px solid rgba(255, 255, 255, 0.09) !important;
+        div[data-testid="stButton"] button:disabled {
+            background: rgba(255, 255, 255, 0.06) !important;
+            color: rgba(255, 255, 255, 0.45) !important;
+            -webkit-text-fill-color: rgba(255, 255, 255, 0.45) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
             box-shadow: none !important;
         }
 
-        /* --- SELECTBOX DARK GLASS --- */
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+        /* --- SELECTBOX DARK GLASS (INCLUDING DISABLED STATE) --- */
+        div[data-testid="stSelectbox"] div[data-baseweb="select"],
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div[aria-disabled="true"],
+        div[data-testid="stSelectbox"] [data-baseweb="base-input"] {
             background-color: #0F172A !important;
-            border: 1px solid #334155 !important;
+            background: #0F172A !important;
+            border-color: #334155 !important;
             border-radius: 12px !important;
             color: #F8FAFC !important;
             min-height: 36px !important;
+            opacity: 1 !important;
+        }
+        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
+            border: 1px solid #334155 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] div,
@@ -529,7 +537,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_1_cache_tab_fix"
+HUB_BUILD_VER = "v6_2_ui_ws_rest_fix"
 
 
 def now_ist() -> datetime.datetime:
@@ -2174,6 +2182,7 @@ class SharedAngelHub:
         self.symbol = ""
         self.label = ""
         self.last_ws_log_ts = 0.0
+        self.last_ws_tick_ts = 0.0
 
     @staticmethod
     def _close_ws_async(sws_ref):
@@ -2405,7 +2414,9 @@ class SharedAngelHub:
                 self.is_connecting = False
 
             if self.running and not abort():
+                self.last_ws_tick_ts = 0.0
                 threading.Thread(target=self._ws_loop, args=(gen,), daemon=True).start()
+                threading.Thread(target=self._rest_fallback_loop, args=(gen,), daemon=True).start()
         except Exception as e:
             if not abort():
                 self.v19.write_log(f"Shared Init Error: {e}")
@@ -2443,9 +2454,16 @@ class SharedAngelHub:
                     if not self.running or gen != self.session_gen:
                         return
                     if isinstance(msg, dict):
-                        msg_tok = str(msg.get("token", "")).replace('"', "").strip()
+                        raw_tok = msg.get("token", "")
+                        if isinstance(raw_tok, (bytes, bytearray)):
+                            msg_tok = raw_tok.decode("utf-8", errors="ignore").replace('"', "").replace("\x00", "").strip()
+                        else:
+                            msg_tok = str(raw_tok).replace('"', "").strip()
                         if msg_tok and msg_tok != active_token:
                             return
+                        msg = dict(msg)
+                        msg["token"] = active_token
+                    self.last_ws_tick_ts = time.time()
                     self.v19.on_ws_tick(msg)
                     self.sn.on_ws_tick(msg)
 
@@ -2480,6 +2498,71 @@ class SharedAngelHub:
 
             if self.running and gen == self.session_gen:
                 self.stop_event.wait(5.0)
+
+    def _rest_fallback_loop(self, gen: int):
+        """Auto-fallback via Angel One REST Full Market Quote if WebSocket is idle >3s."""
+        active_token = str(self.token).strip()
+        logged_fallback = False
+        while self.running and not self.stop_event.is_set() and gen == self.session_gen:
+            try:
+                now = time.time()
+                # Only poll REST if WebSocket hasn't delivered a tick in the last 3.5 seconds
+                if self.last_ws_tick_ts == 0.0 or (now - self.last_ws_tick_ts) > 3.5:
+                    if self.jwt_token and self.api_key:
+                        clean_jwt = str(self.jwt_token).replace("Bearer ", "").replace("bearer ", "").strip()
+                        headers = {
+                            "Authorization": f"Bearer {clean_jwt}",
+                            "Content-Type": "application/json",
+                            "Accept": "application/json",
+                            "X-PrivateKey": self.api_key,
+                            "X-ClientLocalIP": "127.0.0.1",
+                            "X-ClientPublicIP": "127.0.0.1",
+                            "X-MACAddress": "00:00:00:00:00:00",
+                            "X-UserType": "USER",
+                            "X-SourceID": "WEB",
+                        }
+                        payload = {"mode": "FULL", "exchangeTokens": {"MCX": [active_token]}}
+                        res = requests.post(
+                            "https://apiconnect.angelone.in/rest/secure/angelbroking/market/v1/quote/",
+                            headers=headers, json=payload, timeout=5,
+                        )
+                        if res.status_code == 200 and gen == self.session_gen and self.running:
+                            j = res.json()
+                            fetched = (j.get("data") or {}).get("fetched") or []
+                            if fetched:
+                                q = fetched[0]
+                                ltp_val = float(q.get("ltp", 0) or 0)
+                                if ltp_val > 0:
+                                    depth = q.get("depth") or {}
+                                    buys = [
+                                        {"price": int(round(float(b.get("price", 0) or 0) * 100)), "quantity": int(b.get("quantity", 0) or 0)}
+                                        for b in (depth.get("buy") or [])[:5]
+                                    ]
+                                    sells = [
+                                        {"price": int(round(float(s.get("price", 0) or 0) * 100)), "quantity": int(s.get("quantity", 0) or 0)}
+                                        for s in (depth.get("sell") or [])[:5]
+                                    ]
+                                    syn_msg = {
+                                        "token": active_token,
+                                        "last_traded_price": int(round(ltp_val * 100)),
+                                        "average_traded_price": int(round(float(q.get("avgPrice", 0) or 0) * 100)),
+                                        "total_buy_quantity": int(q.get("totBuyQuan", 0) or 0),
+                                        "total_sell_quantity": int(q.get("totSellQuan", 0) or 0),
+                                        "open_interest": int(q.get("opnInterest", 0) or 0),
+                                        "last_traded_quantity": int(q.get("lastTradeQty", 1) or 1),
+                                        "best_5_buy_data": buys,
+                                        "best_5_sell_data": sells,
+                                    }
+                                    if not logged_fallback:
+                                        logged_fallback = True
+                                        self.v19.write_log("REST Live Quote Fallback Active (WS silent).")
+                                    self.v19.on_ws_tick(syn_msg)
+                                    self.sn.on_ws_tick(syn_msg)
+                else:
+                    logged_fallback = False
+            except Exception:
+                pass
+            self.stop_event.wait(1.5)
 
 
 # =========================================================
@@ -2619,7 +2702,6 @@ with c_rst:
         disabled=(not any_live),
         use_container_width=True,
         type="secondary",
-        help="Hard Reconnect Shared Angel One Feed",
         on_click=_cb_reset_feed,
     )
 
