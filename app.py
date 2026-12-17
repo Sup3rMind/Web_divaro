@@ -194,11 +194,23 @@ st.markdown(
             background: transparent !important;
             border: none !important;
         }
+        div[data-testid="stTabs"] button[data-baseweb="tab"] p,
+        div[data-testid="stTabs"] button[data-baseweb="tab"] * {
+            color: #CBD5E1 !important;
+            -webkit-text-fill-color: #CBD5E1 !important;
+            font-weight: 700 !important;
+            opacity: 1 !important;
+        }
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
             background: rgba(255, 255, 255, 0.18) !important;
             color: #FFFFFF !important;
             border: 1px solid rgba(255, 255, 255, 0.24) !important;
             box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+        }
+        div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
+        div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
         }
 
         /* --- LAYER 1: TOP SLIM MARKET BAR --- */
@@ -517,7 +529,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_visionos_single_frame"
+HUB_BUILD_VER = "v6_1_cache_tab_fix"
 
 
 def now_ist() -> datetime.datetime:
@@ -2474,7 +2486,7 @@ class SharedAngelHub:
 # 6. SINGLETON INITIALIZATION (VERSIONED CACHE)
 # =========================================================
 @st.cache_resource
-def get_system(_build_ver: str = HUB_BUILD_VER):
+def get_system(build_ver: str = HUB_BUILD_VER):
     v19 = NGEngineV19()
     sn = SuperNovaV3Engine()
     hub = SharedAngelHub(v19, sn)
@@ -3009,8 +3021,16 @@ def render_single_frame_cockpit():
         st.markdown(f"<div class='vg-log-box'>{log_lines}</div>", unsafe_allow_html=True)
 
         dl1, dl2 = st.columns(2, gap="small")
-        j_path = sn_engine.journal_path()
-        f_path = sn_engine.futures_log_path()
+        j_path = (
+            sn_engine.journal_path()
+            if hasattr(sn_engine, "journal_path")
+            else f"NG_Signal_Journal_{now_ist().strftime('%Y%m%d')}.csv"
+        )
+        f_path = (
+            sn_engine.futures_log_path()
+            if hasattr(sn_engine, "futures_log_path")
+            else f"SuperNova_Futures_Log_{now_ist().strftime('%Y%m%d')}.csv"
+        )
         with dl1:
             if os.path.exists(j_path):
                 with open(j_path, "rb") as jf:
