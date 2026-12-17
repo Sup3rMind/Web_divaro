@@ -34,10 +34,10 @@ st.markdown(
     """
     <style>
         :root {
-            --glass-bg: rgba(16, 23, 38, 0.72);
-            --glass-card: rgba(18, 26, 42, 0.68);
-            --glass-border: rgba(255, 255, 255, 0.14);
-            --glass-border-top: rgba(255, 255, 255, 0.26);
+            --glass-bg: rgba(14, 20, 34, 0.78);
+            --glass-card: rgba(16, 23, 38, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --glass-border-top: rgba(255, 255, 255, 0.24);
             --cyan: #64E8FF;
             --green: #34E86C;
             --red: #FF554A;
@@ -52,25 +52,31 @@ st.markdown(
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
             color: var(--text) !important;
             background:
-                radial-gradient(circle at 15% 10%, rgba(46, 134, 222, 0.24) 0%, transparent 42%),
-                radial-gradient(circle at 85% 16%, rgba(0, 210, 211, 0.18) 0%, transparent 40%),
-                radial-gradient(circle at 50% 92%, rgba(95, 39, 205, 0.20) 0%, transparent 50%),
+                radial-gradient(circle at 14% 8%, rgba(46, 134, 222, 0.22) 0%, transparent 40%),
+                radial-gradient(circle at 86% 14%, rgba(0, 210, 211, 0.16) 0%, transparent 38%),
+                radial-gradient(circle at 50% 94%, rgba(95, 39, 205, 0.18) 0%, transparent 48%),
                 linear-gradient(165deg, #050810 0%, #0A1120 55%, #060A14 100%) !important;
             background-attachment: fixed !important;
         }
 
         header[data-testid="stHeader"] {
-            background: rgba(8, 13, 24, 0.78) !important;
-            backdrop-filter: blur(12px) !important;
+            background: rgba(8, 13, 24, 0.72) !important;
+            backdrop-filter: blur(10px) !important;
+            height: 2.6rem !important;
         }
 
         .block-container {
-            padding-top: 3.1rem !important;
-            padding-bottom: 5.5rem !important; /* Mobile Streamlit badge safe zone */
-            padding-left: 0.9rem !important;
-            padding-right: 0.9rem !important;
-            max-width: 1180px !important;
+            padding-top: 2.65rem !important;
+            padding-bottom: 2.4rem !important;
+            padding-left: 0.85rem !important;
+            padding-right: 0.85rem !important;
+            max-width: 960px !important;
             margin: 0 auto !important;
+        }
+
+        /* Tighten default Streamlit vertical block spacing for compact cockpit */
+        div[data-testid="stVerticalBlock"] {
+            gap: 0.42rem !important;
         }
 
         /* --- SIDEBAR --- */
@@ -85,38 +91,39 @@ st.markdown(
             color: #F8FAFC !important;
             -webkit-text-fill-color: #F8FAFC !important;
             border: 1px solid #334155 !important;
-            border-radius: 10px !important;
+            border-radius: 8px !important;
         }
 
-        /* --- BUTTONS & DOWNLOAD BUTTONS (DESCENDANT SELECTOR SO TOOLTIP BUTTONS NEVER TURN WHITE) --- */
+        /* --- COMPACT BUTTONS & DOWNLOAD BUTTONS --- */
         div[data-testid="stButton"] button,
         div[data-testid="stDownloadButton"] button {
             border-radius: 999px !important;
             font-weight: 700 !important;
-            font-size: 11.5px !important;
-            letter-spacing: 0.3px !important;
-            height: 36px !important;
-            padding: 0 12px !important;
-            transition: all 0.18s ease !important;
-            backdrop-filter: blur(18px) !important;
+            font-size: 11px !important;
+            letter-spacing: 0.25px !important;
+            height: 31px !important;
+            min-height: 31px !important;
+            padding: 0 10px !important;
+            transition: all 0.16s ease !important;
+            backdrop-filter: blur(16px) !important;
             color: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
             white-space: nowrap !important;
         }
         div[data-testid="stButton"] button[kind="primary"] {
-            background: linear-gradient(135deg, rgba(48, 209, 88, 0.92), rgba(10, 132, 255, 0.92)) !important;
-            border: 1px solid rgba(255, 255, 255, 0.34) !important;
-            box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.36) !important;
+            background: linear-gradient(135deg, rgba(48, 209, 88, 0.90), rgba(10, 132, 255, 0.90)) !important;
+            border: 1px solid rgba(255, 255, 255, 0.30) !important;
+            box-shadow: 0 4px 14px rgba(10, 132, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
         }
         div[data-testid="stButton"] button[kind="primary"]:hover {
-            filter: brightness(1.1);
+            filter: brightness(1.08);
             transform: translateY(-1px);
         }
         div[data-testid="stButton"] button[kind="secondary"],
         div[data-testid="stDownloadButton"] button {
             background: #111C33 !important;
             border: 1px solid #334155 !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
         }
         div[data-testid="stButton"] button[kind="secondary"]:hover,
         div[data-testid="stDownloadButton"] button:hover {
@@ -124,14 +131,14 @@ st.markdown(
             border-color: #38BDF8 !important;
         }
         div[data-testid="stButton"] button:disabled {
-            background: rgba(255, 255, 255, 0.06) !important;
-            color: rgba(255, 255, 255, 0.45) !important;
-            -webkit-text-fill-color: rgba(255, 255, 255, 0.45) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            background: rgba(255, 255, 255, 0.055) !important;
+            color: rgba(255, 255, 255, 0.42) !important;
+            -webkit-text-fill-color: rgba(255, 255, 255, 0.42) !important;
+            border: 1px solid rgba(255, 255, 255, 0.10) !important;
             box-shadow: none !important;
         }
 
-        /* --- SELECTBOX DARK GLASS (INCLUDING DISABLED STATE) --- */
+        /* --- COMPACT SELECTBOX DARK GLASS (INCLUDING DISABLED STATE) --- */
         div[data-testid="stSelectbox"] div[data-baseweb="select"],
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div[aria-disabled="true"],
@@ -139,13 +146,16 @@ st.markdown(
             background-color: #0F172A !important;
             background: #0F172A !important;
             border-color: #334155 !important;
-            border-radius: 12px !important;
+            border-radius: 10px !important;
             color: #F8FAFC !important;
-            min-height: 36px !important;
+            min-height: 31px !important;
+            height: 31px !important;
             opacity: 1 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
             border: 1px solid #334155 !important;
+            padding-top: 0 !important;
+            padding-bottom: 0 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] div,
@@ -153,7 +163,7 @@ st.markdown(
             color: #F8FAFC !important;
             -webkit-text-fill-color: #F8FAFC !important;
             font-weight: 600 !important;
-            font-size: 12px !important;
+            font-size: 11.5px !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
             fill: #94A3B8 !important;
@@ -162,12 +172,12 @@ st.markdown(
         div[data-baseweb="popover"] ul[role="listbox"] {
             background-color: #0F172A !important;
             border: 1px solid #334155 !important;
-            border-radius: 12px !important;
+            border-radius: 10px !important;
         }
         div[data-baseweb="popover"] li[role="option"] {
             background-color: #0F172A !important;
             color: #E2E8F0 !important;
-            font-size: 12px !important;
+            font-size: 11.5px !important;
         }
         div[data-baseweb="popover"] li[role="option"]:hover,
         div[data-baseweb="popover"] li[aria-selected="true"] {
@@ -175,15 +185,15 @@ st.markdown(
             color: #38BDF8 !important;
         }
 
-        /* --- SINGLE SEGMENTED PILL TAB BAR --- */
+        /* --- COMPACT SEGMENTED PILL TAB BAR --- */
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-            background: rgba(255, 255, 255, 0.07);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.065);
+            border: 1px solid rgba(255, 255, 255, 0.13);
             border-radius: 999px;
-            padding: 4px;
-            gap: 4px;
-            margin-top: 4px;
-            margin-bottom: 10px;
+            padding: 3px;
+            gap: 3px;
+            margin-top: 2px;
+            margin-bottom: 6px;
             justify-content: space-between;
         }
         div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
@@ -192,9 +202,9 @@ st.markdown(
         div[data-testid="stTabs"] button[data-baseweb="tab"] {
             flex: 1;
             border-radius: 999px !important;
-            padding: 5px 10px !important;
-            height: 31px !important;
-            font-size: 11px !important;
+            padding: 3px 8px !important;
+            height: 27px !important;
+            font-size: 10.5px !important;
             font-weight: 700 !important;
             letter-spacing: 0.4px !important;
             color: #CBD5E1 !important;
@@ -207,13 +217,14 @@ st.markdown(
             color: #CBD5E1 !important;
             -webkit-text-fill-color: #CBD5E1 !important;
             font-weight: 700 !important;
+            font-size: 10.5px !important;
             opacity: 1 !important;
         }
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
             background: rgba(255, 255, 255, 0.18) !important;
             color: #FFFFFF !important;
             border: 1px solid rgba(255, 255, 255, 0.24) !important;
-            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.26), 0 3px 10px rgba(0, 0, 0, 0.28) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24), 0 2px 8px rgba(0, 0, 0, 0.24) !important;
         }
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
@@ -221,154 +232,155 @@ st.markdown(
             -webkit-text-fill-color: #FFFFFF !important;
         }
 
-        /* --- LAYER 1: TOP SLIM MARKET BAR --- */
+        /* --- LAYER 1: SINGLE-ROW COMPACT MARKET BAR --- */
         .vg-market-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.095), rgba(16, 23, 38, 0.72));
-            backdrop-filter: blur(26px) saturate(180%);
-            -webkit-backdrop-filter: blur(26px) saturate(180%);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.085), rgba(14, 21, 36, 0.78));
+            backdrop-filter: blur(22px) saturate(175%);
+            -webkit-backdrop-filter: blur(22px) saturate(175%);
             border: 1px solid var(--glass-border);
             border-top-color: var(--glass-border-top);
-            border-radius: 18px;
-            padding: 10px 14px;
-            margin-bottom: 10px;
-            box-shadow: 0 10px 28px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-        }
-        .vg-mkt-top {
+            border-radius: 14px;
+            padding: 7px 11px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.16);
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 10px;
             flex-wrap: wrap;
-            gap: 6px;
-            margin-bottom: 8px;
         }
-        .vg-sym-title {
-            font-size: 14px;
-            font-weight: 800;
-            letter-spacing: 0.4px;
-            color: #FFFFFF;
+        .vg-mkt-left {
             display: flex;
             align-items: center;
-            gap: 6px;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .vg-sym-title {
+            font-size: 12.5px;
+            font-weight: 800;
+            letter-spacing: 0.35px;
+            color: #FFFFFF;
+            white-space: nowrap;
         }
         .vg-status-row {
             display: flex;
             align-items: center;
-            gap: 6px;
-            flex-wrap: wrap;
+            gap: 4px;
         }
         .vg-mini-badge {
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
-            padding: 2px 8px;
+            padding: 2px 7px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.08);
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.075);
+            border: 1px solid rgba(255, 255, 255, 0.13);
             color: #E2E8F0;
+            white-space: nowrap;
         }
         .vg-pill-strip {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
+            grid-template-columns: repeat(4, minmax(96px, 1fr));
+            gap: 5px;
+            flex: 1;
+            max-width: 520px;
         }
         .vg-stat-pill {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 12px;
-            padding: 6px 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            padding: 3px 7px;
             text-align: center;
             font-variant-numeric: tabular-nums;
             min-width: 0;
         }
         .vg-stat-lbl {
-            font-size: 9.5px;
+            font-size: 8.5px;
             font-weight: 700;
             color: #94A3B8;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.45px;
+            line-height: 1.1;
         }
         .vg-stat-val {
-            font-size: 13.5px;
+            font-size: 12px;
             font-weight: 800;
-            line-height: 1.2;
-            margin-top: 1px;
+            line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
         }
 
-        /* --- LAYER 2: UNIFIED SINGLE-FRAME DUAL-ENGINE HERO CARD --- */
+        /* --- LAYER 2: COMPACT DUAL-ENGINE HERO CARD --- */
         .vg-hero-card {
-            background: linear-gradient(155deg, rgba(255, 255, 255, 0.085), rgba(14, 21, 36, 0.78));
-            backdrop-filter: blur(28px) saturate(185%);
-            -webkit-backdrop-filter: blur(28px) saturate(185%);
+            background: linear-gradient(155deg, rgba(255, 255, 255, 0.075), rgba(13, 19, 33, 0.82));
+            backdrop-filter: blur(24px) saturate(180%);
+            -webkit-backdrop-filter: blur(24px) saturate(180%);
             border: 1px solid var(--glass-border);
             border-top-color: var(--glass-border-top);
-            border-radius: 22px;
-            padding: 12px;
-            margin-bottom: 10px;
-            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+            border-radius: 16px;
+            padding: 9px 11px;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.16);
         }
         .vg-conf-banner {
-            border-radius: 14px;
-            padding: 8px 12px;
-            margin-bottom: 12px;
+            border-radius: 10px;
+            padding: 5px 10px;
+            margin-bottom: 8px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 12.5px;
+            font-size: 11.5px;
             font-weight: 800;
-            letter-spacing: 0.5px;
-            border-width: 1.5px;
+            letter-spacing: 0.45px;
+            border-width: 1px;
             border-style: solid;
         }
         .vg-dual-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            grid-template-columns: 1fr 1.12fr;
+            gap: 11px;
             align-items: stretch;
         }
         .vg-eng-col {
             min-width: 0;
         }
         .vg-eng-col-right {
-            border-left: 1px solid rgba(255, 255, 255, 0.12);
-            padding-left: 12px;
+            border-left: 1px solid rgba(255, 255, 255, 0.11);
+            padding-left: 11px;
         }
         .vg-eng-head {
-            font-size: 10.5px;
+            font-size: 9.5px;
             font-weight: 800;
-            letter-spacing: 0.6px;
+            letter-spacing: 0.55px;
             color: #94A3B8;
-            margin-bottom: 5px;
+            margin-bottom: 3px;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .vg-eng-signal {
-            font-size: 16px;
+            font-size: 14.5px;
             font-weight: 800;
-            line-height: 1.2;
-            margin-bottom: 8px;
+            line-height: 1.15;
+            margin-bottom: 6px;
             letter-spacing: 0.2px;
             word-break: break-word;
         }
         .vg-flow-box {
-            background: rgba(255, 255, 255, 0.055);
-            border: 1px solid rgba(255, 255, 255, 0.12);
-            border-radius: 12px;
-            padding: 7px 9px;
-            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.048);
+            border: 1px solid rgba(255, 255, 255, 0.11);
+            border-radius: 9px;
+            padding: 5px 8px;
+            margin-bottom: 6px;
         }
         .vg-flow-top {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 700;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
             font-variant-numeric: tabular-nums;
         }
         .vg-flow-track {
-            height: 7px;
+            height: 6px;
             border-radius: 999px;
             background: rgba(255, 255, 255, 0.14);
             overflow: hidden;
@@ -385,138 +397,165 @@ st.markdown(
         }
         .vg-chk-pill {
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 700;
-            padding: 3px 7px;
+            padding: 2px 6px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.13);
         }
-        .vg-sn-row-pill {
-            background: rgba(255, 255, 255, 0.06);
-            border: 1px solid rgba(255, 255, 255, 0.14);
-            border-radius: 11px;
-            padding: 6px 9px;
-            margin-bottom: 6px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11px;
-            font-weight: 700;
+        .vg-sn-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5px;
+        }
+        .vg-sn-mini {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 9px;
+            padding: 4px 7px;
             font-variant-numeric: tabular-nums;
+            min-width: 0;
+        }
+        .vg-sn-mini-lbl {
+            font-size: 8.5px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.4px;
+            line-height: 1.1;
+        }
+        .vg-sn-mini-val {
+            font-size: 10.5px;
+            font-weight: 800;
+            line-height: 1.25;
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .vg-warn-strip {
-            margin-top: 6px;
-            font-size: 10px;
+            margin-top: 5px;
+            font-size: 9.5px;
             font-weight: 700;
-            padding: 3px 8px;
-            border-radius: 8px;
+            padding: 2.5px 7px;
+            border-radius: 7px;
             text-align: center;
         }
 
-        /* --- LAYER 3: TAB CONTENT GLASS CARDS --- */
+        /* --- LAYER 3: COMPACT TAB CONTENT PANELS --- */
+        .vg-depth-layout {
+            display: grid;
+            grid-template-columns: 1.25fr 1fr;
+            gap: 8px;
+            align-items: stretch;
+        }
         .vg-glass-panel {
             background: var(--glass-card);
-            backdrop-filter: blur(24px) saturate(175%);
-            -webkit-backdrop-filter: blur(24px) saturate(175%);
+            backdrop-filter: blur(20px) saturate(170%);
+            -webkit-backdrop-filter: blur(20px) saturate(170%);
             border: 1px solid var(--glass-border);
             border-top-color: var(--glass-border-top);
-            border-radius: 18px;
-            padding: 11px 13px;
+            border-radius: 14px;
+            padding: 8px 11px;
             color: #FFFFFF;
-            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-            margin-bottom: 8px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.12);
         }
         .vg-panel-hdr {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 11px;
+            font-size: 10px;
             font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #E2E8F0;
-            margin-bottom: 8px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+            letter-spacing: 0.45px;
+            color: #CBD5E1;
+            margin-bottom: 5px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.09);
         }
         .vg-depth-tbl {
             width: 100%;
             border-collapse: collapse;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 11.5px;
+            font-size: 10.5px;
             font-variant-numeric: tabular-nums;
         }
         .vg-depth-tbl th {
             color: #94A3B8;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
-            padding: 4px 4px 6px 4px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+            padding: 2px 4px 4px 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.10);
         }
         .vg-depth-tbl td {
-            padding: 4px 6px;
+            padding: 2.5px 5px;
             font-weight: 700;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
         }
         .vg-depth-foot {
-            margin-top: 8px;
-            padding-top: 6px;
-            border-top: 1px solid rgba(255, 255, 255, 0.10);
+            margin-top: 5px;
+            padding-top: 4px;
+            border-top: 1px solid rgba(255, 255, 255, 0.09);
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
-            gap: 6px;
+            gap: 5px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10.5px;
+            font-size: 9.5px;
             font-weight: 700;
         }
         .vg-matrix-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-            gap: 6px;
+            grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+            gap: 5px;
         }
         .vg-matrix-item {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(255, 255, 255, 0.055);
-            border: 1px solid rgba(255, 255, 255, 0.11);
-            border-radius: 10px;
-            padding: 5px 9px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.10);
+            border-radius: 8px;
+            padding: 4px 8px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 11px;
+            font-size: 10.5px;
             font-variant-numeric: tabular-nums;
         }
         .vg-log-box {
             background: rgba(7, 11, 20, 0.90);
-            border: 1px solid rgba(255, 255, 255, 0.16);
-            border-radius: 14px;
-            padding: 10px 12px;
-            height: 210px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            padding: 8px 10px;
+            height: 170px;
             overflow-y: auto;
             font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
-            font-size: 11px;
-            line-height: 1.5;
+            font-size: 10.5px;
+            line-height: 1.45;
             color: #FFFFFF;
             white-space: pre-wrap;
             word-break: break-word;
         }
         .vg-footer-bar {
-            background: linear-gradient(135deg, rgba(255, 255, 255, 0.075), rgba(14, 19, 32, 0.78));
-            backdrop-filter: blur(20px);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07), rgba(14, 19, 32, 0.80));
+            backdrop-filter: blur(18px);
             border: 1px solid var(--glass-border);
-            border-radius: 14px;
-            padding: 8px 12px;
-            margin-top: 6px;
+            border-radius: 12px;
+            padding: 6px 11px;
             font-family: "SF Mono", Consolas, monospace;
-            font-size: 10.5px;
-            line-height: 1.5;
+            font-size: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
         }
 
-        @media (max-width: 640px) {
-            .vg-pill-strip { grid-template-columns: repeat(2, 1fr); }
-            .vg-eng-signal { font-size: 13.5px; }
-            .vg-dual-grid { gap: 8px; }
+        @media (max-width: 720px) {
+            .block-container { padding-bottom: 5.5rem !important; }
+            .vg-pill-strip { grid-template-columns: repeat(2, 1fr); max-width: 100%; }
+            .vg-dual-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
             .vg-eng-col-right { padding-left: 8px; }
+            .vg-eng-signal { font-size: 12.5px; }
+            .vg-sn-grid { grid-template-columns: 1fr; }
+            .vg-depth-layout { grid-template-columns: 1fr; }
         }
     </style>
     """,
@@ -537,7 +576,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_2_ui_ws_rest_fix"
+HUB_BUILD_VER = "v6_3_compact_oi_pct"
 
 
 def now_ist() -> datetime.datetime:
@@ -1084,6 +1123,8 @@ class SuperNovaV3Engine:
             self.futures_trend = "WAITING"
             self.oi_interpretation = "NEUTRAL"
             self.last_oi = 0
+            self.session_start_oi = 0
+            self.oi_change_pct = 0.0
             self.delta_flip_status = "TRACKING"
             self.delta_flip_time = 0.0
             self.live_ticks = 0
@@ -1891,6 +1932,10 @@ class SuperNovaV3Engine:
             curr_time = time.time()
 
             if live_oi > 0:
+                if self.session_start_oi == 0:
+                    self.session_start_oi = live_oi
+                if self.session_start_oi > 0:
+                    self.oi_change_pct = ((live_oi - self.session_start_oi) / float(self.session_start_oi)) * 100.0
                 if self.last_oi == 0:
                     self.last_oi = live_oi
                     self.oi_baseline_ts = curr_time
@@ -2116,7 +2161,7 @@ class SuperNovaV3Engine:
                 self.ui_data = {
                     "is_initializing": False,
                     "ltp": ltp, "vwap": self.vwap, "zscore": self.vwap_zscore, "pcr": self.pcr_val,
-                    "oi_interp": self.oi_interpretation, "pnl": self.live_pnl, "pos": self.virtual_pos,
+                    "oi_interp": self.oi_interpretation, "live_oi": live_oi, "oi_change_pct": self.oi_change_pct, "pnl": self.live_pnl, "pos": self.virtual_pos,
                     "entry": self.entry_price, "sl": self.sl_price, "tsl": self.tsl_active,
                     "raw_sig": raw_sig, "raw_col": raw_col, "trap": self.trap_detected,
                     "delta_flip": self.delta_flip_status, "futures_trend": self.futures_trend,
@@ -2779,11 +2824,11 @@ def render_single_frame_cockpit():
     v19_dot = "🟢 V19" if snap["system_live"] else ("🟡 V19" if snap["is_connecting"] else "⚪ V19")
     sn_dot = "🟢 SN v3" if sn["system_live"] else ("🟡 SN v3" if sn["is_connecting"] else "⚪ SN v3")
 
-    # LAYER 1: TOP SLIM GLASS MARKET BAR
+    # LAYER 1: SINGLE-ROW COMPACT MARKET BAR
     st.markdown(
         f"""
         <div class="vg-market-bar">
-            <div class="vg-mkt-top">
+            <div class="vg-mkt-left">
                 <div class="vg-sym-title">🔥 {html_lib.escape(str(active_symbol))}</div>
                 <div class="vg-status-row">
                     <span class="vg-mini-badge">{v19_dot}</span>
@@ -2814,7 +2859,7 @@ def render_single_frame_cockpit():
         unsafe_allow_html=True,
     )
 
-    # LAYER 2: UNIFIED SINGLE-FRAME DUAL-ENGINE HERO CARD
+    # LAYER 2: COMPACT SINGLE-FRAME DUAL-ENGINE HERO CARD
     conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
 
     # V19 side data
@@ -2843,12 +2888,13 @@ def render_single_frame_cockpit():
     else:
         v19_warn_html = "<div class='vg-warn-strip' style='color:#94A3B8;background:rgba(255,255,255,0.04);'>NO EARLY WARNING</div>"
 
-    # SuperNova v3 side data
+    # SuperNova v3 side data (with Option 3: Live OI Change % + Bull/Bear Flow %)
     sn_trend_txt, sn_trend_col = "STANDBY", "#CBD5E1"
     sn_radar_txt, sn_radar_col = sn["sys_msg"], sn["sys_col"]
     sn_conf_val, sn_conf_col = 0, "#CBD5E1"
-    sn_oi_txt = "NEUTRAL"
-    sn_pnl_txt, sn_pnl_col = "PnL: ₹0", "#FFFFFF"
+    sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#64E8FF"
+    sn_flow_txt, sn_flow_col = "1.00 · 50% NEUT", "#E2E8F0"
+    sn_pnl_txt, sn_pnl_col = "₹0", "#FFFFFF"
     sn_insight, sn_insight_col = "⚖️ Market Choppy, wait for clear trend.", "#CBD5E1"
 
     if d:
@@ -2858,12 +2904,40 @@ def render_single_frame_cockpit():
             sn_radar_txt, sn_radar_col = d["raw_sig"], d["raw_col"]
             sn_conf_val = int(d.get("conf", 0))
             sn_conf_col = "#34E86C" if sn_conf_val >= 60 else ("#FFD84D" if sn_conf_val >= 45 else "#FF554A")
-            sn_oi_txt = d["oi_interp"]
+
+            # Live OI Change %
+            oi_lbl = str(d.get("oi_interp", "NEUTRAL"))
+            live_oi_val = d.get("live_oi", 0) or 0
+            oi_pct = float(d.get("oi_change_pct", 0.0) or 0.0)
+            if live_oi_val > 0:
+                sn_oi_txt = f"{oi_lbl} ({oi_pct:+.2f}%)"
+            else:
+                sn_oi_txt = f"{oi_lbl} (--%)"
+            if "LONG BUILD" in oi_lbl or "SH COVER" in oi_lbl:
+                sn_oi_col = "#34E86C"
+            elif "SH BUILD" in oi_lbl or "LONG UNW" in oi_lbl:
+                sn_oi_col = "#FF554A"
+            else:
+                sn_oi_col = "#64E8FF"
+
+            # Bull / Bear Flow %
+            sn_pcr = float(d.get("pcr", 1.0) or 1.0)
+            bull_p = int(d.get("bull_prob", 50))
+            bear_p = int(d.get("bear_prob", 50))
+            if bull_p > bear_p:
+                sn_flow_txt = f"{sn_pcr:.2f} · {bull_p}% BULL"
+                sn_flow_col = "#34E86C" if bull_p >= 60 else "#64E8FF"
+            elif bear_p > bull_p:
+                sn_flow_txt = f"{sn_pcr:.2f} · {bear_p}% BEAR"
+                sn_flow_col = "#FF554A" if bear_p >= 60 else "#FFA726"
+            else:
+                sn_flow_txt = f"{sn_pcr:.2f} · 50% NEUT"
+                sn_flow_col = "#E2E8F0"
 
             if d["pos"] != 0:
-                sn_pnl_txt = f"PnL: {d['pnl']:+,.0f} · SL {d['sl']:.1f}"
+                sn_pnl_txt = f"{d['pnl']:+,.0f} · SL {d['sl']:.1f}"
             else:
-                sn_pnl_txt = f"PnL: {d['pnl']:,.0f}"
+                sn_pnl_txt = f"₹{d['pnl']:,.0f}"
             sn_pnl_col = "#FFFFFF" if d["pnl"] == 0 else ("#34E86C" if d["pnl"] > 0 else "#FF554A")
 
             if d["futures_trend"] == "LONG BIAS":
@@ -2897,7 +2971,7 @@ def render_single_frame_cockpit():
         <div class="vg-hero-card">
             <div class="vg-conf-banner" style="color:{conf_col};background:{conf_bg};border-color:{conf_bdr};">
                 <span>{conf_txt}</span>
-                <span style="font-size:10px;opacity:0.9;">●</span>
+                <span style="font-size:9px;opacity:0.9;">●</span>
             </div>
             <div class="vg-dual-grid">
                 <div class="vg-eng-col">
@@ -2910,8 +2984,8 @@ def render_single_frame_cockpit():
                     </div>
                     <div class="vg-flow-box">
                         <div class="vg-flow-top">
-                            <span style="color:#94A3B8;">FLOW</span>
-                            <span style="color:{v19_flow_col};">{snap['pcr_val']:.2f}</span>
+                            <span style="color:#94A3B8;">V19 FLOW</span>
+                            <span style="color:{v19_flow_col};">{snap['pcr_val']:.2f} ({v19_flow_pct}%)</span>
                         </div>
                         <div class="vg-flow-track">
                             <div class="vg-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_grad};"></div>
@@ -2923,22 +2997,28 @@ def render_single_frame_cockpit():
                 <div class="vg-eng-col vg-eng-col-right">
                     <div class="vg-eng-head">
                         <span>⚛ SUPERNOVA v3</span>
-                        <span style="color:{sn_radar_col};">{html_lib.escape(str(sn_radar_txt))[:18]}</span>
+                        <span style="color:{sn_radar_col};">{html_lib.escape(str(sn_radar_txt))[:22]}</span>
                     </div>
                     <div class="vg-eng-signal" style="color:{sn_trend_col};">
                         {html_lib.escape(sn_trend_txt)}
                     </div>
-                    <div class="vg-sn-row-pill">
-                        <span style="color:#94A3B8;">CONFIDENCE</span>
-                        <span style="color:{sn_conf_col};">{sn_conf_val}%</span>
-                    </div>
-                    <div class="vg-sn-row-pill">
-                        <span style="color:#94A3B8;">OI FLOW</span>
-                        <span style="color:#64E8FF;">{html_lib.escape(str(sn_oi_txt))}</span>
-                    </div>
-                    <div class="vg-sn-row-pill" style="margin-bottom:0;border-color:{sn_pnl_col if sn_pnl_col != '#FFFFFF' else 'rgba(255,255,255,0.14)'};">
-                        <span style="color:#94A3B8;">VIRTUAL</span>
-                        <span style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</span>
+                    <div class="vg-sn-grid">
+                        <div class="vg-sn-mini">
+                            <div class="vg-sn-mini-lbl">OI FLOW (%)</div>
+                            <div class="vg-sn-mini-val" style="color:{sn_oi_col};">{html_lib.escape(sn_oi_txt)}</div>
+                        </div>
+                        <div class="vg-sn-mini">
+                            <div class="vg-sn-mini-lbl">FLOW BIAS (%)</div>
+                            <div class="vg-sn-mini-val" style="color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</div>
+                        </div>
+                        <div class="vg-sn-mini">
+                            <div class="vg-sn-mini-lbl">CONFIDENCE</div>
+                            <div class="vg-sn-mini-val" style="color:{sn_conf_col};">{sn_conf_val}%</div>
+                        </div>
+                        <div class="vg-sn-mini" style="border-color:{sn_pnl_col if sn_pnl_col != '#FFFFFF' else 'rgba(255,255,255,0.12)'};">
+                            <div class="vg-sn-mini-lbl">VIRTUAL PnL</div>
+                            <div class="vg-sn-mini-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -2974,8 +3054,8 @@ def render_single_frame_cockpit():
                 depth_rows += (
                     f"<tr>"
                     f"<td style='color:#34E86C;text-align:left;'>{bq}</td>"
-                    f"<td style='color:#34E86C;text-align:right;background:linear-gradient(to left, rgba(52,232,108,0.22) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
-                    f"<td style='color:#FF554A;text-align:left;background:linear-gradient(to right, rgba(255,85,74,0.22) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
+                    f"<td style='color:#34E86C;text-align:right;background:linear-gradient(to left, rgba(52,232,108,0.20) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
+                    f"<td style='color:#FF554A;text-align:left;background:linear-gradient(to right, rgba(255,85,74,0.20) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
                     f"<td style='color:#FF554A;text-align:right;'>{aq}</td>"
                     f"</tr>"
                 )
@@ -2984,33 +3064,44 @@ def render_single_frame_cockpit():
             va_txt = f"{d['vah']:.1f} / {d['val']:.1f}" if d["vah"] > 0 else "--"
             st.markdown(
                 f"""
-                <div class="vg-glass-panel">
-                    <div class="vg-panel-hdr">
-                        <span>LIVE MARKET DEPTH · ORDER BOOK</span>
-                        <span style="color:#64E8FF;">SPREAD {spread:.1f}</span>
+                <div class="vg-depth-layout">
+                    <div class="vg-glass-panel">
+                        <div class="vg-panel-hdr">
+                            <span>LIVE MARKET DEPTH (5-LVL)</span>
+                            <span style="color:#64E8FF;">SPREAD {spread:.1f}</span>
+                        </div>
+                        <table class="vg-depth-tbl">
+                            <tr>
+                                <th style="text-align:left;">B.QTY</th>
+                                <th style="text-align:right;">BID</th>
+                                <th style="text-align:left;">ASK</th>
+                                <th style="text-align:right;">S.QTY</th>
+                            </tr>
+                            {depth_rows}
+                        </table>
+                        <div class="vg-depth-foot">
+                            <span style="color:#34E86C;">BID: {tot_b}</span>
+                            <span style="color:#FF554A;">ASK: {tot_a}</span>
+                            <span style="color:#E2E8F0;"><span style="color:#34E86C;">{b_pct}%</span> / <span style="color:#FF554A;">{a_pct}%</span></span>
+                        </div>
                     </div>
-                    <table class="vg-depth-tbl">
-                        <tr>
-                            <th style="text-align:left;">B.QTY</th>
-                            <th style="text-align:right;">BID</th>
-                            <th style="text-align:left;">ASK</th>
-                            <th style="text-align:right;">S.QTY</th>
-                        </tr>
-                        {depth_rows}
-                    </table>
-                    <div class="vg-depth-foot">
-                        <span style="color:#34E86C;">TOTAL BID: {tot_b}</span>
-                        <span style="color:#FF554A;">TOTAL ASK: {tot_a}</span>
-                        <span style="color:#E2E8F0;">RATIO: <span style="color:#34E86C;">{b_pct}%</span> / <span style="color:#FF554A;">{a_pct}%</span></span>
+                    <div class="vg-glass-panel" style="font-size:11px;line-height:1.55;display:flex;flex-direction:column;justify-content:space-between;">
+                        <div>
+                            <div class="vg-panel-hdr">
+                                <span style="color:{d['t_col']};">{d['trend_t']}</span>
+                                <span style="color:#CBD5E1;">ATR {d.get('atr', 0.0):.2f}</span>
+                            </div>
+                            <div style="color:#CBD5E1;font-size:10.5px;">
+                                Res: <b>{base+5}</b> · Sup: <b>{base-5}</b><br>
+                                VA: <b>{va_txt}</b> · POC: <b>{d.get('poc_price', 0.0):.1f}</b><br>
+                                Delta: <b style="color:#64E8FF;">{html_lib.escape(str(d.get('delta_flip', '')))}</b>
+                            </div>
+                        </div>
+                        <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.09);">
+                            <div style="color:{sn_insight_col};font-weight:700;">{sn_insight}</div>
+                            <div style="color:#94A3B8;font-size:9.5px;margin-top:2px;">{html_lib.escape(str(d.get('reason', 'flat')))}</div>
+                        </div>
                     </div>
-                </div>
-                <div class="vg-glass-panel" style="font-size:11.5px;line-height:1.6;">
-                    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px;">
-                        <span style="color:{d['t_col']};font-weight:800;">{d['trend_t']}</span>
-                        <span style="color:#CBD5E1;">Res: <b>{base+5}</b> · Sup: <b>{base-5}</b> · VA: <b>{va_txt}</b> · ATR: <b>{d.get('atr', 0.0):.2f}</b></span>
-                    </div>
-                    <div style="color:{sn_insight_col};font-weight:700;">{sn_insight}</div>
-                    <div style="color:#94A3B8;font-size:10px;margin-top:3px;">Reason: {html_lib.escape(str(d.get('reason', 'flat')))} · Delta: {html_lib.escape(str(d.get('delta_flip', '')))}</div>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -3022,7 +3113,7 @@ def render_single_frame_cockpit():
                 else "Upar contract select karke <b>▶ START SN v3</b> dabayein (Live Order Book &amp; Insight yahin aayega)."
             )
             st.markdown(
-                f"<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:24px;'>{wait_msg}</div>",
+                f"<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:18px;font-size:11.5px;'>{wait_msg}</div>",
                 unsafe_allow_html=True,
             )
 
@@ -3031,7 +3122,7 @@ def render_single_frame_cockpit():
         sn_lvls = sn["all_levels"]
         if not v19_lvls and sn_lvls.get("PIV", 0.0) <= 0:
             st.markdown(
-                "<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:20px;'>Upar <b>▶ START V19</b> ya <b>▶ START SN v3</b> dabane ke baad Matrix &amp; Pivot levels load honge.</div>",
+                "<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:16px;font-size:11.5px;'>Upar <b>▶ START V19</b> ya <b>▶ START SN v3</b> dabane ke baad Matrix &amp; Pivot levels load honge.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -3051,7 +3142,7 @@ def render_single_frame_cockpit():
                     )
                 st.markdown(
                     f"""
-                    <div class="vg-glass-panel">
+                    <div class="vg-glass-panel" style="margin-bottom:6px;">
                         <div class="vg-panel-hdr">
                             <span>V19 AUTO-MATRIX LEVELS</span>
                             <span style="color:#64E8FF;">ZONE ±{snap['zone_buffer']}</span>
@@ -3086,12 +3177,12 @@ def render_single_frame_cockpit():
     with tab_macro:
         st.markdown(
             f"""
-            <div class="vg-glass-panel">
+            <div class="vg-glass-panel" style="margin-bottom:6px;">
                 <div class="vg-panel-hdr">
                     <span>YAHOO NG LIVE HEADLINE ({snap['news_time']})</span>
                     <span style="color:{snap['news_color']};">{snap['news_impact']}</span>
                 </div>
-                <div style="font-size:12px;color:#FFFFFF;">{html_lib.escape(snap['news_title'])}</div>
+                <div style="font-size:11.5px;color:#FFFFFF;">{html_lib.escape(snap['news_title'])}</div>
             </div>
             <div class="vg-glass-panel">{sn['macro_html']}</div>
             """,
@@ -3140,7 +3231,7 @@ def render_single_frame_cockpit():
             else:
                 st.caption("Futures Log CSV: No ticks logged today yet.")
 
-    # COMPACT BOTTOM FOOTER BAR (WITH MOBILE SAFE-PADDING BELOW)
+    # COMPACT SINGLE-LINE BOTTOM FOOTER BAR
     lvls = sn["all_levels"]
     piv = lvls.get("PIV", 0.0)
     if piv <= 0:
@@ -3157,11 +3248,9 @@ def render_single_frame_cockpit():
     st.markdown(
         f"""
         <div class="vg-footer-bar">
-            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                <span style="color:#E2E8F0;font-weight:700;">{html_lib.escape(piv_txt)}</span>
-                <span style="color:#64E8FF;font-weight:700;">{feed_dot}</span>
-            </div>
-            <div style="color:{sn['news_col']};margin-top:3px;">{html_lib.escape(sn['news_txt'])}</div>
+            <span style="color:#E2E8F0;font-weight:700;">{html_lib.escape(piv_txt)}</span>
+            <span style="color:{sn['news_col']};">{html_lib.escape(sn['news_txt'])}</span>
+            <span style="color:#64E8FF;font-weight:700;">{feed_dot}</span>
         </div>
         """,
         unsafe_allow_html=True,
