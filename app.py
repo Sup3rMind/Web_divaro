@@ -612,7 +612,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_7_layout_noaa_weather"
+HUB_BUILD_VER = "v6_8_pure_green_red_bar"
 
 
 def now_ist() -> datetime.datetime:
@@ -3011,12 +3011,12 @@ def render_single_frame_cockpit():
     conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
 
     # V19 side data
-    v19_flow_col = "#00FF88" if snap["pcr_val"] >= 1.2 else ("#FF3B5C" if snap["pcr_val"] <= 0.8 else "#FFFFFF")
+    v19_flow_col = "#00FF88" if snap["pcr_val"] >= 1.0 else "#FF2E4D"
     v19_flow_pct = int(round(snap["pcr_bar_val"] * 100))
     v19_flow_grad = (
-        "linear-gradient(90deg, #00FF88, #00F5FF);box-shadow:0 0 14px rgba(0,255,136,0.85)"
+        "#00FF88;box-shadow:0 0 14px rgba(0,255,136,0.90)"
         if snap["pcr_val"] >= 1.0
-        else "linear-gradient(90deg, #FF3B5C, #FF9E00);box-shadow:0 0 14px rgba(255,59,92,0.85)"
+        else "#FF2E4D;box-shadow:0 0 14px rgba(255,46,77,0.90)"
     )
 
     def _pill(ok: bool, label: str, active_col: str = "#00FF88") -> str:
