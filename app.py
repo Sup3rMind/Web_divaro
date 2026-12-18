@@ -612,7 +612,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_6_pure_jet_black"
+HUB_BUILD_VER = "v6_7_layout_noaa_weather"
 
 
 def now_ist() -> datetime.datetime:
@@ -631,6 +631,16 @@ def get_secret(key: str, default: str = "") -> str:
 def get_password_secret() -> str:
     """Supports both PASSWORD (V19) and PWD (SuperNova v3) in Secrets/env."""
     return get_secret("PASSWORD") or get_secret("PWD")
+
+
+def get_noaa_secret() -> str:
+    """Supports NOAA_API_KEY, NOAA_TOKEN, NOAA_KEY, or NOAA in Streamlit Secrets/env."""
+    return (
+        get_secret("NOAA_API_KEY")
+        or get_secret("NOAA_TOKEN")
+        or get_secret("NOAA_KEY")
+        or get_secret("NOAA")
+    )
 
 
 def log_sn_error(context_name: str):
@@ -1079,6 +1089,9 @@ class SuperNovaV3Engine:
         self.DYNAMIC_TOKEN = None
         self.running = True
         self.eia_api_key = get_secret("EIA_API_KEY")
+        self.noaa_api_key = get_noaa_secret()
+        self.noaa_obs_cache = ("", "#CBD5E1")
+        self.noaa_obs_ts = 0.0
         self.on_reconnect_request = None
 
         # Exact original buffers
@@ -1185,6 +1198,11 @@ class SuperNovaV3Engine:
     def set_eia_key(self, key: str):
         if key and key != self.eia_api_key:
             self.eia_api_key = key
+
+    def set_noaa_key(self, key: str):
+        if key and key != self.noaa_api_key:
+            self.noaa_api_key = key
+            self.noaa_obs_ts = 0.0
 
     def _emit_sys(self, text: str, color: str):
         with self.ui_lock:
@@ -1537,32 +1555,156 @@ class SuperNovaV3Engine:
     def macro_and_news_scheduler(self):
         while self.running:
             try:
+                # Multi-Hub US Population-Weighted NG Weather (Chicago 40%, New York 35%, Houston 25%)
+                # Season-Aware HDD/CDD vs 30-Year Monthly Normals + Official NOAA CDO Observed Verification
+                noaa_obs_txt, noaa_obs_col = "Key not set (Secrets: NOAA_API_KEY)", "#94A3B8"
                 try:
-                    url = "https://api.open-meteo.com/v1/forecast?latitude=29.76&longitude=-95.36&daily=temperature_2m_mean&temperature_unit=fahrenheit&timezone=America%2FChicago"
-                    res = requests.get(url, timeout=5)
+                    hub_weights = [0.40, 0.35, 0.25]  # Chicago (Midwest), New York (Northeast), Houston (South)
+                    hub_normals = [
+                        [25.2, 29.0, 39.0, 49.7, 60.6, 70.6, 75.4, 73.8, 66.3, 54.0, 41.3, 29.9],  # Chicago
+                        [33.7, 35.9, 42.8, 53.7, 63.2, 72.0, 77.5, 76.1, 69.2, 57.9, 48.0, 39.1],  # New York
+                        [53.8, 57.7, 63.9, 70.0, 77.4, 82.7, 84.5, 84.8, 80.1, 71.7, 62.1, 55.2],  # Houston
+                    ]
+                    m_idx = now_ist().month - 1
+                    weighted_normal = sum(w * n[m_idx] for w, n in zip(hub_weights, hub_normals))
+                    is_winter = now_ist().month in (11, 12, 1, 2, 3)
+                    is_summer = now_ist().month in (5, 6, 7, 8, 9)
+
+                    def eval_ng_weather(avg_t):
+                        anom = avg_t - weighted_normal
+                        hdd = max(0.0, 65.0 - avg_t)
+                        cdd = max(0.0, avg_t - 65.0)
+                        if is_winter:
+                            tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm | HDD {hdd:.1f}"
+                            if anom <= -2.5:
+                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                            elif anom >= 2.5:
+                                return f"BEARISH 📉 [{tag}]", "#FF3B5C"
+                            return f"NEUTRAL [{tag}]", "#FFFFFF"
+                        elif is_summer:
+                            tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm | CDD {cdd:.1f}"
+                            if anom >= 2.5:
+                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                            elif anom <= -2.5:
+                                return f"BEARISH 📉 [{tag}]", "#FF3B5C"
+                            return f"NEUTRAL [{tag}]", "#FFFFFF"
+                        else:
+                            tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm"
+                            if abs(anom) >= 4.0:
+                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                            return f"NEUTRAL [{tag}]", "#FFFFFF"
+
+                    # 1) 1-7D & 8-14D Multi-Hub Forecast (Single batch call for Chicago, NY, Houston)
+                    om_url = (
+                        "https://api.open-meteo.com/v1/forecast"
+                        "?latitude=41.88,40.71,29.76&longitude=-87.63,-74.01,-95.36"
+                        "&daily=temperature_2m_mean&temperature_unit=fahrenheit"
+                        "&forecast_days=15&timezone=America%2FChicago"
+                    )
+                    res = requests.get(om_url, timeout=8)
                     if res.status_code == 200:
-                        temps = res.json()["daily"]["temperature_2m_mean"]
-                        t1_3 = sum(temps[0:3]) / 3
-                        t4_7 = sum(temps[3:7]) / 4
-                        base_temp = 65.0
-
-                        def eval_temp(t):
-                            dev = t - base_temp
-                            if dev <= -3.0:
-                                return f"BULLISH 🚀 [Cold: {t:.1f}°F]", "#00FF88"
-                            elif dev >= 3.0:
-                                return f"BEARISH 📉 [Warm: {t:.1f}°F]", "#FF3B5C"
+                        payload = res.json()
+                        hub_list = payload if isinstance(payload, list) else [payload]
+                        if len(hub_list) >= 3:
+                            daily_weighted = []
+                            min_days = min(len((h.get("daily") or {}).get("temperature_2m_mean") or []) for h in hub_list[:3])
+                            for idx in range(min_days):
+                                vals = [float(hub_list[k]["daily"]["temperature_2m_mean"][idx]) for k in range(3)]
+                                daily_weighted.append(sum(w * v for w, v in zip(hub_weights, vals)))
+                            if len(daily_weighted) >= 14:
+                                t1_7 = sum(daily_weighted[0:7]) / 7.0
+                                t8_14 = sum(daily_weighted[7:14]) / 7.0
+                                w1_impact, w1_col = eval_ng_weather(t1_7)
+                                w4_impact, w4_col = eval_ng_weather(t8_14)
+                            elif len(daily_weighted) >= 7:
+                                t1_7 = sum(daily_weighted[0:7]) / 7.0
+                                w1_impact, w1_col = eval_ng_weather(t1_7)
+                                w4_impact, w4_col = "NEUTRAL [8-14D: Pending]", "#FFFFFF"
                             else:
-                                return f"NEUTRAL [Avg: {t:.1f}°F]", "#FFFFFF"
-
-                        w1_impact, w1_col = eval_temp(t1_3)
-                        w4_impact, w4_col = eval_temp(t4_7)
+                                w1_impact, w1_col = "NEUTRAL [Forecast Short]", "#FFFFFF"
+                                w4_impact, w4_col = "NEUTRAL [Forecast Short]", "#FFFFFF"
+                        else:
+                            w1_impact, w1_col = "NEUTRAL [Hub Data Incomplete]", "#FFFFFF"
+                            w4_impact, w4_col = "NEUTRAL [Hub Data Incomplete]", "#FFFFFF"
                     else:
-                        w1_impact, w1_col = "NEUTRAL [NOAA: Offline]", "#FFFFFF"
-                        w4_impact, w4_col = "NEUTRAL [NOAA: Offline]", "#FFFFFF"
+                        w1_impact, w1_col = f"NEUTRAL [Forecast HTTP {res.status_code}]", "#FFFFFF"
+                        w4_impact, w4_col = f"NEUTRAL [Forecast HTTP {res.status_code}]", "#FFFFFF"
+
+                    # 2) Official NOAA CDO Observed Station Check (cached 30 min to respect NOAA rate limits)
+                    if self.noaa_api_key:
+                        if time.time() - self.noaa_obs_ts < 1800 and self.noaa_obs_cache[0]:
+                            noaa_obs_txt, noaa_obs_col = self.noaa_obs_cache
+                        else:
+                            try:
+                                end_d = now_ist().date()
+                                start_d = end_d - datetime.timedelta(days=5)
+                                noaa_url = "https://www.ncdc.noaa.gov/cdo-web/api/v2/data"
+                                noaa_params = [
+                                    ("datasetid", "GHCND"),
+                                    ("stationid", "GHCND:USW00094846"),  # Chicago O'Hare
+                                    ("stationid", "GHCND:USW00094728"),  # NY Central Park
+                                    ("stationid", "GHCND:USW00012960"),  # Houston IAH
+                                    ("datatypeid", "TAVG"),
+                                    ("datatypeid", "TMAX"),
+                                    ("datatypeid", "TMIN"),
+                                    ("units", "standard"),
+                                    ("startdate", start_d.strftime("%Y-%m-%d")),
+                                    ("enddate", end_d.strftime("%Y-%m-%d")),
+                                    ("limit", "100"),
+                                ]
+                                n_res = requests.get(
+                                    noaa_url,
+                                    headers={"token": self.noaa_api_key},
+                                    params=noaa_params,
+                                    timeout=8,
+                                )
+                                if n_res.status_code == 200:
+                                    n_rows = n_res.json().get("results") or []
+                                    by_st = {}
+                                    for r in n_rows:
+                                        st_id = r.get("station", "")
+                                        dt_t = r.get("datatype", "")
+                                        val = r.get("value")
+                                        if st_id and val is not None:
+                                            by_st.setdefault(st_id, {}).setdefault(dt_t, []).append(float(val))
+                                    st_order = [
+                                        ("GHCND:USW00094846", 0.40),
+                                        ("GHCND:USW00094728", 0.35),
+                                        ("GHCND:USW00012960", 0.25),
+                                    ]
+                                    w_sum, wt_sum = 0.0, 0.0
+                                    for sid, wt in st_order:
+                                        dmap = by_st.get(sid, {})
+                                        st_t = None
+                                        if dmap.get("TAVG"):
+                                            st_t = dmap["TAVG"][-1]
+                                        elif dmap.get("TMAX") and dmap.get("TMIN"):
+                                            st_t = (dmap["TMAX"][-1] + dmap["TMIN"][-1]) / 2.0
+                                        if st_t is not None:
+                                            w_sum += st_t * wt
+                                            wt_sum += wt
+                                    if wt_sum > 0:
+                                        obs_t = w_sum / wt_sum
+                                        obs_anom = obs_t - weighted_normal
+                                        obs_col = (
+                                            "#00FF88" if ((is_winter and obs_anom <= -2.5) or (is_summer and obs_anom >= 2.5))
+                                            else ("#FF3B5C" if ((is_winter and obs_anom >= 2.5) or (is_summer and obs_anom <= -2.5)) else "#00F5FF")
+                                        )
+                                        noaa_obs_txt = f"LIVE · {obs_t:.1f}°F ({obs_anom:+.1f}°F vs Norm)"
+                                        noaa_obs_col = obs_col
+                                    else:
+                                        noaa_obs_txt, noaa_obs_col = "CONNECTED (Awaiting daily GHCND)", "#00F5FF"
+                                    self.noaa_obs_cache = (noaa_obs_txt, noaa_obs_col)
+                                    self.noaa_obs_ts = time.time()
+                                elif n_res.status_code in (400, 401, 403):
+                                    noaa_obs_txt, noaa_obs_col = f"Auth Error (HTTP {n_res.status_code})", "#FF3B5C"
+                                else:
+                                    noaa_obs_txt, noaa_obs_col = f"API Busy (HTTP {n_res.status_code})", "#FFE600"
+                            except Exception:
+                                noaa_obs_txt, noaa_obs_col = "Timeout (Using Multi-Hub Forecast)", "#FFE600"
                 except Exception:
-                    w1_impact, w1_col = "NEUTRAL [NOAA: Error]", "#FFFFFF"
-                    w4_impact, w4_col = "NEUTRAL [NOAA: Error]", "#FFFFFF"
+                    w1_impact, w1_col = "NEUTRAL [Weather Error]", "#FFFFFF"
+                    w4_impact, w4_col = "NEUTRAL [Weather Error]", "#FFFFFF"
 
                 eia_html = ""
                 try:
@@ -1716,10 +1858,12 @@ class SuperNovaV3Engine:
                     f"<table width='100%' style='border:none;font-size:11px;'>"
                     f"<tr>"
                     f"<td width='50%' valign='top' style='border-right:1px solid rgba(255,255,255,0.14);padding-right:10px;line-height:1.55;'>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 1-3D WEATHER:</span> "
+                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 1-7D US NG:</span> "
                     f"  <span style='color:{w1_col};font-weight:700;'>{w1_impact}</span><br>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 4-7D OUTLOOK:</span> "
+                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 8-14D MOVER:</span> "
                     f"  <span style='color:{w4_col};font-weight:700;'>{w4_impact}</span><br>"
+                    f"  <span style='color:#00F5FF;font-weight:700;'>🛰️ NOAA CDO OBS:</span> "
+                    f"  <span style='color:{noaa_obs_col};font-weight:700;'>{noaa_obs_txt}</span><br>"
                     f"  <span style='color:#CBD5E1;font-size:10px;'>SECTOR HITS » </span>{buckets_html}<br><br>"
                     f"  <span style='color:#FFE600;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
                     f"  {eia_html}"
@@ -2667,6 +2811,7 @@ with st.sidebar:
     in_password = st.text_input("MPIN / Password (PASSWORD or PWD)", value=get_password_secret(), type="password")
     in_totp = st.text_input("TOTP Secret", value=get_secret("TOTP_SECRET"), type="password")
     in_eia_key = st.text_input("EIA API Key", value=get_secret("EIA_API_KEY"), type="password")
+    in_noaa_key = st.text_input("NOAA API Token", value=get_noaa_secret(), type="password")
     voice_enabled = st.toggle("V19 Browser Voice Alerts", value=True)
 
 eff_api_key = in_api_key.strip() or get_secret("API_KEY")
@@ -2674,7 +2819,9 @@ eff_client_code = in_client_code.strip() or get_secret("CLIENT_CODE")
 eff_password = in_password.strip() or get_password_secret()
 eff_totp = in_totp.strip() or get_secret("TOTP_SECRET")
 eff_eia_key = in_eia_key.strip() or get_secret("EIA_API_KEY")
+eff_noaa_key = in_noaa_key.strip() or get_noaa_secret()
 sn_engine.set_eia_key(eff_eia_key)
+sn_engine.set_noaa_key(eff_noaa_key)
 
 if "last_played_seq" not in st.session_state:
     st.session_state["last_played_seq"] = v19_engine.get_snapshot()["signal_seq"]
@@ -2860,42 +3007,7 @@ def render_single_frame_cockpit():
     v19_dot = "🟢 V19" if snap["system_live"] else ("🟡 V19" if snap["is_connecting"] else "⚪ V19")
     sn_dot = "🟢 SN v3" if sn["system_live"] else ("🟡 SN v3" if sn["is_connecting"] else "⚪ SN v3")
 
-    # LAYER 1: SINGLE-ROW COMPACT MARKET BAR
-    st.markdown(
-        f"""
-        <div class="vg-market-bar">
-            <div class="vg-mkt-left">
-                <div class="vg-sym-title">🔥 {html_lib.escape(str(active_symbol))}</div>
-                <div class="vg-status-row">
-                    <span class="vg-mini-badge">{v19_dot}</span>
-                    <span class="vg-mini-badge">{sn_dot}</span>
-                    <span class="vg-mini-badge">LOT {NG_LOT_SIZE}</span>
-                </div>
-            </div>
-            <div class="vg-pill-strip">
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">LTP</div>
-                    <div class="vg-stat-val" style="color:#00F5FF;">{ltp_txt}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">VWAP</div>
-                    <div class="vg-stat-val" style="color:#FFE600;">{vwap_txt}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">COMEX GL</div>
-                    <div class="vg-stat-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">BASIS</div>
-                    <div class="vg-stat-val" style="color:{basis_col};">{basis_txt}</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # LAYER 2: COMPACT SINGLE-FRAME DUAL-ENGINE HERO CARD
+    # LAYER 1 (TOP): COMPACT SINGLE-FRAME DUAL-ENGINE HERO CARD
     conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
 
     # V19 side data
@@ -3040,12 +3152,12 @@ def render_single_frame_cockpit():
                     </div>
                     <div class="vg-sn-grid">
                         <div class="vg-sn-mini">
-                            <div class="vg-sn-mini-lbl">OI FLOW (%)</div>
-                            <div class="vg-sn-mini-val" style="color:{sn_oi_col};">{html_lib.escape(sn_oi_txt)}</div>
-                        </div>
-                        <div class="vg-sn-mini">
                             <div class="vg-sn-mini-lbl">FLOW BIAS (%)</div>
                             <div class="vg-sn-mini-val" style="color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</div>
+                        </div>
+                        <div class="vg-sn-mini">
+                            <div class="vg-sn-mini-lbl">OI FLOW (%)</div>
+                            <div class="vg-sn-mini-val" style="color:{sn_oi_col};">{html_lib.escape(sn_oi_txt)}</div>
                         </div>
                         <div class="vg-sn-mini">
                             <div class="vg-sn-mini-lbl">CONFIDENCE</div>
@@ -3056,6 +3168,41 @@ def render_single_frame_cockpit():
                             <div class="vg-sn-mini-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
                         </div>
                     </div>
+                </div>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    # LAYER 2 (BELOW HERO): SINGLE-ROW COMPACT MARKET BAR
+    st.markdown(
+        f"""
+        <div class="vg-market-bar">
+            <div class="vg-mkt-left">
+                <div class="vg-sym-title">🔥 {html_lib.escape(str(active_symbol))}</div>
+                <div class="vg-status-row">
+                    <span class="vg-mini-badge">{v19_dot}</span>
+                    <span class="vg-mini-badge">{sn_dot}</span>
+                    <span class="vg-mini-badge">LOT {NG_LOT_SIZE}</span>
+                </div>
+            </div>
+            <div class="vg-pill-strip">
+                <div class="vg-stat-pill">
+                    <div class="vg-stat-lbl">LTP</div>
+                    <div class="vg-stat-val" style="color:#00F5FF;">{ltp_txt}</div>
+                </div>
+                <div class="vg-stat-pill">
+                    <div class="vg-stat-lbl">VWAP</div>
+                    <div class="vg-stat-val" style="color:#FFE600;">{vwap_txt}</div>
+                </div>
+                <div class="vg-stat-pill">
+                    <div class="vg-stat-lbl">COMEX GL</div>
+                    <div class="vg-stat-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
+                </div>
+                <div class="vg-stat-pill">
+                    <div class="vg-stat-lbl">BASIS</div>
+                    <div class="vg-stat-val" style="color:{basis_col};">{basis_txt}</div>
                 </div>
             </div>
         </div>
