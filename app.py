@@ -1,4 +1,6 @@
+import base64
 import csv
+import io
 import datetime
 import html as html_lib
 import json
@@ -571,7 +573,115 @@ st.markdown(
             gap: 10px;
         }
 
+        /* --- ACCURACY METER & TRADE LEDGER TAB --- */
+        .it-acc-top {
+            display: grid;
+            grid-template-columns: 1.25fr 1.75fr;
+            gap: 12px;
+            margin-bottom: 10px;
+        }
+        .it-meter-val {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.1;
+            margin: 4px 0 10px 0;
+        }
+        .it-meter-track {
+            height: 12px;
+            border-radius: 999px;
+            background: #1A2330;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .it-meter-fill {
+            height: 100%;
+            border-radius: 999px;
+            transition: width 0.3s ease;
+        }
+        .it-meter-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            padding-top: 8px;
+            border-top: 1px solid #1E293B;
+            font-family: "JetBrains Mono", monospace;
+        }
+        .it-period-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        .it-period-box {
+            background: #090D13;
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 12px 13px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            font-variant-numeric: tabular-nums;
+        }
+        .it-period-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.6px;
+        }
+        .it-period-pnl {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 20px;
+            font-weight: 800;
+            margin: 6px 0 4px 0;
+            line-height: 1.15;
+        }
+        .it-period-acc {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .it-period-sub {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11px;
+            color: #94A3B8;
+        }
+        .it-trade-tbl-wrap {
+            overflow-x: auto;
+        }
+        .it-trade-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .it-trade-tbl th {
+            color: #94A3B8;
+            font-size: 11px;
+            font-weight: 700;
+            text-align: left;
+            padding: 6px 8px;
+            border-bottom: 1px solid #1E293B;
+            white-space: nowrap;
+        }
+        .it-trade-tbl td {
+            padding: 6px 8px;
+            border-bottom: 1px solid #121A24;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .it-sync-pill {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
         @media (max-width: 760px) {
+            .it-acc-top { grid-template-columns: 1fr; }
+            .it-period-grid { grid-template-columns: 1fr; }
             .block-container { padding-top: 3.9rem !important; padding-bottom: 5.2rem !important; }
             .it-metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
             .it-metric-cell { border-right: none; padding-right: 0; border-bottom: 1px solid #1E293B; padding-bottom: 8px; }
@@ -599,7 +709,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v7_1_html_fix"
+HUB_BUILD_VER = "v7_2_accuracy_ledger"
 
 
 def now_ist() -> datetime.datetime:
@@ -642,6 +752,310 @@ def get_eia_secret() -> str:
         or get_secret("EIA")
     )
     return raw.strip().strip('"').strip("'")
+
+
+LEDGER_FILE = "NG_Trade_Ledger.csv"
+LEDGER_FIELDS = [
+    "trade_id", "date", "entry_time", "exit_time", "symbol", "engine",
+    "side", "signal", "entry_price", "exit_price", "points", "pnl",
+    "exit_reason", "result",
+]
+
+
+class TradeLedgerStore:
+    """Persistent Virtual Trade Ledger with Local CSV + Optional GitHub / Google Sheets Cloud Sync."""
+
+    def __init__(self, filepath: str = LEDGER_FILE):
+        self.filepath = filepath
+        self.lock = threading.RLock()
+        self.trades = []
+        self.seen_ids = set()
+        self.sync_mode = "LOCAL CSV"
+        self.sync_status = "Local only (Download backup or add GITHUB_TOKEN / GSHEET_WEBHOOK_URL)"
+        self.github_token = get_secret("GITHUB_TOKEN")
+        self.github_repo = get_secret("GITHUB_REPO")
+        self.github_branch = get_secret("GITHUB_BRANCH", "main") or "main"
+        self.gsheet_url = get_secret("GSHEET_WEBHOOK_URL") or get_secret("GOOGLE_SHEET_WEBHOOK")
+        self._load_local()
+        if self.github_token and self.github_repo:
+            self.sync_mode = "GITHUB SYNC"
+            self.sync_status = f"GitHub Auto-Sync ({self.github_repo})"
+            threading.Thread(target=self._pull_from_github, daemon=True).start()
+        elif self.gsheet_url:
+            self.sync_mode = "GSHEET SYNC"
+            self.sync_status = "Google Sheets Auto-Sync Active"
+            threading.Thread(target=self._pull_from_gsheet, daemon=True).start()
+
+    @staticmethod
+    def _normalize_row(r: dict) -> dict:
+        try:
+            entry_p = float(r.get("entry_price", 0) or 0)
+            exit_p = float(r.get("exit_price", 0) or 0)
+            pts = float(r.get("points", 0) or 0)
+            pnl = float(r.get("pnl", 0) or 0)
+            res = str(r.get("result", "")).strip().upper()
+            if not res:
+                res = "WIN" if pnl > 0 else ("LOSS" if pnl < 0 else "FLAT")
+            tid = str(r.get("trade_id", "")).strip()
+            if not tid:
+                tid = f"{r.get('date', '')}-{r.get('exit_time', '')}-{r.get('side', '')}-{entry_p:.2f}-{exit_p:.2f}"
+            return {
+                "trade_id": tid,
+                "date": str(r.get("date", "")).strip()[:10],
+                "entry_time": str(r.get("entry_time", "")).strip()[:8],
+                "exit_time": str(r.get("exit_time", "")).strip()[:8],
+                "symbol": str(r.get("symbol", "")).strip(),
+                "engine": str(r.get("engine", "SN v3")).strip(),
+                "side": str(r.get("side", "")).strip().upper(),
+                "signal": str(r.get("signal", "")).strip(),
+                "entry_price": round(entry_p, 2),
+                "exit_price": round(exit_p, 2),
+                "points": round(pts, 2),
+                "pnl": round(pnl, 2),
+                "exit_reason": str(r.get("exit_reason", "")).strip(),
+                "result": res,
+            }
+        except Exception:
+            return None
+
+    def _merge_rows(self, rows: list) -> int:
+        added = 0
+        with self.lock:
+            for raw in rows:
+                norm = self._normalize_row(raw)
+                if not norm or not norm["date"] or norm["trade_id"] in self.seen_ids:
+                    continue
+                self.seen_ids.add(norm["trade_id"])
+                self.trades.append(norm)
+                added += 1
+            if added:
+                self.trades.sort(key=lambda x: (x["date"], x["exit_time"], x["trade_id"]))
+        return added
+
+    def _load_local(self):
+        if not os.path.exists(self.filepath):
+            return
+        try:
+            with open(self.filepath, "r", encoding="utf-8", newline="") as f:
+                rows = list(csv.DictReader(f))
+            self._merge_rows(rows)
+        except Exception:
+            log_sn_error("TradeLedger Load Local")
+
+    def _save_local(self):
+        try:
+            with self.lock:
+                snapshot = list(self.trades)
+            tmp_path = self.filepath + ".tmp"
+            with open(tmp_path, "w", encoding="utf-8", newline="") as f:
+                w = csv.DictWriter(f, fieldnames=LEDGER_FIELDS)
+                w.writeheader()
+                w.writerows(snapshot)
+            os.replace(tmp_path, self.filepath)
+        except Exception:
+            log_sn_error("TradeLedger Save Local")
+
+    def to_csv_bytes(self) -> bytes:
+        with self.lock:
+            snapshot = list(self.trades)
+        buf = io.StringIO()
+        w = csv.DictWriter(buf, fieldnames=LEDGER_FIELDS)
+        w.writeheader()
+        w.writerows(snapshot)
+        return buf.getvalue().encode("utf-8")
+
+    def import_csv_bytes(self, raw_bytes: bytes) -> int:
+        try:
+            text = raw_bytes.decode("utf-8-sig", errors="ignore")
+            rows = list(csv.DictReader(io.StringIO(text)))
+            added = self._merge_rows(rows)
+            if added:
+                self._save_local()
+                if self.github_token and self.github_repo:
+                    threading.Thread(target=self._push_to_github, daemon=True).start()
+            return added
+        except Exception:
+            log_sn_error("TradeLedger Import CSV")
+            return 0
+
+    def record_trade(
+        self,
+        symbol: str,
+        side: str,
+        signal: str,
+        entry_time: str,
+        entry_price: float,
+        exit_price: float,
+        exit_reason: str,
+        engine: str = "SN v3",
+    ):
+        if entry_price <= 0 or exit_price <= 0:
+            return
+        now_dt = now_ist()
+        pts = (exit_price - entry_price) if side == "BUY" else (entry_price - exit_price)
+        pnl = pts * LOT_SIZE
+        res = "WIN" if pnl > 0 else ("LOSS" if pnl < 0 else "FLAT")
+        trade_row = {
+            "trade_id": f"{now_dt.strftime('%Y%m%d%H%M%S')}-{len(self.trades) + 1}",
+            "date": now_dt.strftime("%Y-%m-%d"),
+            "entry_time": entry_time or now_dt.strftime("%H:%M:%S"),
+            "exit_time": now_dt.strftime("%H:%M:%S"),
+            "symbol": symbol or "NATURALGAS",
+            "engine": engine,
+            "side": side,
+            "signal": signal or side,
+            "entry_price": round(float(entry_price), 2),
+            "exit_price": round(float(exit_price), 2),
+            "points": round(float(pts), 2),
+            "pnl": round(float(pnl), 2),
+            "exit_reason": exit_reason,
+            "result": res,
+        }
+        added = self._merge_rows([trade_row])
+        if added:
+            self._save_local()
+            if self.github_token and self.github_repo:
+                threading.Thread(target=self._push_to_github, daemon=True).start()
+            elif self.gsheet_url:
+                threading.Thread(target=self._push_to_gsheet, args=(trade_row,), daemon=True).start()
+
+    def _pull_from_github(self):
+        try:
+            url = f"https://api.github.com/repos/{self.github_repo}/contents/{self.filepath}"
+            headers = {
+                "Authorization": f"token {self.github_token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "NGDualCockpit/1.0",
+            }
+            r = requests.get(url, headers=headers, params={"ref": self.github_branch}, timeout=10)
+            if r.status_code == 200:
+                content_b64 = r.json().get("content", "")
+                if content_b64:
+                    raw = base64.b64decode(content_b64)
+                    added = self._merge_rows(list(csv.DictReader(io.StringIO(raw.decode("utf-8", errors="ignore")))))
+                    if added:
+                        self._save_local()
+                with self.lock:
+                    self.sync_status = f"GitHub Synced ({len(self.trades)} trades)"
+            elif r.status_code == 404:
+                with self.lock:
+                    self.sync_status = f"GitHub Ready ({self.github_repo})"
+            else:
+                with self.lock:
+                    self.sync_status = f"GitHub Pull HTTP {r.status_code}"
+        except Exception:
+            log_sn_error("TradeLedger GitHub Pull")
+
+    def _push_to_github(self):
+        try:
+            url = f"https://api.github.com/repos/{self.github_repo}/contents/{self.filepath}"
+            headers = {
+                "Authorization": f"token {self.github_token}",
+                "Accept": "application/vnd.github+json",
+                "User-Agent": "NGDualCockpit/1.0",
+            }
+            sha = None
+            r_get = requests.get(url, headers=headers, params={"ref": self.github_branch}, timeout=10)
+            if r_get.status_code == 200:
+                sha = r_get.json().get("sha")
+            csv_b64 = base64.b64encode(self.to_csv_bytes()).decode("ascii")
+            payload = {
+                "message": f"Auto-save NG trade ledger ({now_ist().strftime('%Y-%m-%d %H:%M IST')})",
+                "content": csv_b64,
+                "branch": self.github_branch,
+            }
+            if sha:
+                payload["sha"] = sha
+            r_put = requests.put(url, headers=headers, json=payload, timeout=12)
+            with self.lock:
+                if r_put.status_code in (200, 201):
+                    self.sync_status = f"GitHub Synced · {now_ist().strftime('%H:%M IST')}"
+                else:
+                    self.sync_status = f"GitHub Push HTTP {r_put.status_code}"
+        except Exception:
+            log_sn_error("TradeLedger GitHub Push")
+
+    def _pull_from_gsheet(self):
+        try:
+            r = requests.get(self.gsheet_url, timeout=10)
+            if r.status_code == 200:
+                data = r.json()
+                rows = data if isinstance(data, list) else (data.get("trades") or [])
+                added = self._merge_rows(rows)
+                if added:
+                    self._save_local()
+                with self.lock:
+                    self.sync_status = f"Google Sheet Synced ({len(self.trades)} trades)"
+        except Exception:
+            log_sn_error("TradeLedger GSheet Pull")
+
+    def _push_to_gsheet(self, trade_row: dict):
+        try:
+            r = requests.post(self.gsheet_url, json=trade_row, timeout=10)
+            with self.lock:
+                if r.status_code in (200, 201):
+                    self.sync_status = f"Google Sheet Synced · {now_ist().strftime('%H:%M IST')}"
+                else:
+                    self.sync_status = f"GSheet Push HTTP {r.status_code}"
+        except Exception:
+            log_sn_error("TradeLedger GSheet Push")
+
+    @staticmethod
+    def _calc_stats(subset: list) -> dict:
+        total = len(subset)
+        wins = sum(1 for t in subset if t["pnl"] > 0)
+        losses = sum(1 for t in subset if t["pnl"] < 0)
+        decided = wins + losses
+        acc = (wins / decided * 100.0) if decided > 0 else 0.0
+        net_pnl = sum(t["pnl"] for t in subset)
+        gross_win = sum(t["pnl"] for t in subset if t["pnl"] > 0)
+        gross_loss = abs(sum(t["pnl"] for t in subset if t["pnl"] < 0))
+        pf = (gross_win / gross_loss) if gross_loss > 0 else (gross_win if gross_win > 0 else 0.0)
+        return {
+            "total": total,
+            "wins": wins,
+            "losses": losses,
+            "accuracy": round(acc, 1),
+            "pnl": round(net_pnl, 2),
+            "profit_factor": round(pf, 2),
+        }
+
+    def get_analytics(self) -> dict:
+        today = now_ist().date()
+        week_start = today - datetime.timedelta(days=today.weekday())  # Monday of current week
+        month_prefix = today.strftime("%Y-%m")
+        today_str = today.strftime("%Y-%m-%d")
+
+        with self.lock:
+            all_trades = list(self.trades)
+            sync_mode = self.sync_mode
+            sync_status = self.sync_status
+
+        daily_list = []
+        weekly_list = []
+        monthly_list = []
+        for t in all_trades:
+            d_str = t.get("date", "")
+            if d_str == today_str:
+                daily_list.append(t)
+            if d_str.startswith(month_prefix):
+                monthly_list.append(t)
+            try:
+                td = datetime.datetime.strptime(d_str, "%Y-%m-%d").date()
+                if week_start <= td <= today:
+                    weekly_list.append(t)
+            except Exception:
+                pass
+
+        return {
+            "overall": self._calc_stats(all_trades),
+            "daily": self._calc_stats(daily_list),
+            "weekly": self._calc_stats(weekly_list),
+            "monthly": self._calc_stats(monthly_list),
+            "recent": list(reversed(all_trades[-25:])),
+            "sync_mode": sync_mode,
+            "sync_status": sync_status,
+        }
 
 
 def log_sn_error(context_name: str):
@@ -1078,7 +1492,7 @@ class NGEngineV19:
 # 4. ENGINE 2: SUPERNOVA V3 ENGINE (EXACT LOGIC + PIVOT FIX)
 # =========================================================
 class SuperNovaV3Engine:
-    def __init__(self):
+    def __init__(self, ledger: TradeLedgerStore = None):
         self.ui_lock = threading.RLock()
         self.tick_lock = threading.Lock()
         self.journal_lock = threading.RLock()
@@ -1089,6 +1503,7 @@ class SuperNovaV3Engine:
         self.api_key = get_secret("API_KEY")
         self.DYNAMIC_TOKEN = None
         self.running = True
+        self.ledger = ledger if ledger is not None else TradeLedgerStore()
         self.eia_api_key = get_eia_secret()
         self.noaa_api_key = get_noaa_secret()
         self.noaa_obs_cache = ("", "#CBD5E1")
@@ -1164,6 +1579,8 @@ class SuperNovaV3Engine:
             self.real_data_received = False
             self.virtual_pos = 0
             self.entry_price = 0.0
+            self.entry_time_str = ""
+            self.entry_signal_lbl = ""
             self.live_pnl = 0.0
             self.sl_price = 0.0
             self.peak_price = 0.0
@@ -2321,15 +2738,27 @@ class SuperNovaV3Engine:
                 if "BUY" in raw_sig and self.virtual_pos <= 0:
                     if self.virtual_pos == -1:
                         self.live_pnl += (self.entry_price - ltp) * LOT_SIZE
+                        self.ledger.record_trade(
+                            self.trade_symbol or "NATURALGAS", "SELL", self.entry_signal_lbl,
+                            self.entry_time_str, self.entry_price, ltp, "SIGNAL REVERSE", "SN v3",
+                        )
                     self.virtual_pos, self.entry_price, self.peak_price, self.sl_price, self.tsl_active = (
                         1, ltp, ltp, ltp - 2.5, False
                     )
+                    self.entry_time_str = now_ist().strftime("%H:%M:%S")
+                    self.entry_signal_lbl = raw_sig
                 elif "SELL" in raw_sig and self.virtual_pos >= 0:
                     if self.virtual_pos == 1:
                         self.live_pnl += (ltp - self.entry_price) * LOT_SIZE
+                        self.ledger.record_trade(
+                            self.trade_symbol or "NATURALGAS", "BUY", self.entry_signal_lbl,
+                            self.entry_time_str, self.entry_price, ltp, "SIGNAL REVERSE", "SN v3",
+                        )
                     self.virtual_pos, self.entry_price, self.peak_price, self.sl_price, self.tsl_active = (
                         -1, ltp, ltp, ltp + 2.5, False
                     )
+                    self.entry_time_str = now_ist().strftime("%H:%M:%S")
+                    self.entry_signal_lbl = raw_sig
 
             if self.virtual_pos == 1:
                 self.live_pnl = (ltp - self.entry_price) * LOT_SIZE
@@ -2338,6 +2767,11 @@ class SuperNovaV3Engine:
                     if self.peak_price >= self.entry_price + 2.0:
                         self.tsl_active, self.sl_price = True, max(self.sl_price, self.peak_price - 1.5)
                 if ltp <= self.sl_price:
+                    self.ledger.record_trade(
+                        self.trade_symbol or "NATURALGAS", "BUY", self.entry_signal_lbl,
+                        self.entry_time_str, self.entry_price, ltp,
+                        "TSL HIT" if self.tsl_active else "SL HIT", "SN v3",
+                    )
                     self.virtual_pos, self.live_pnl = 0, 0.0
             elif self.virtual_pos == -1:
                 self.live_pnl = (self.entry_price - ltp) * LOT_SIZE
@@ -2346,6 +2780,11 @@ class SuperNovaV3Engine:
                     if self.peak_price <= self.entry_price - 2.0:
                         self.tsl_active, self.sl_price = True, min(self.sl_price, self.peak_price + 1.5)
                 if ltp >= self.sl_price:
+                    self.ledger.record_trade(
+                        self.trade_symbol or "NATURALGAS", "SELL", self.entry_signal_lbl,
+                        self.entry_time_str, self.entry_price, ltp,
+                        "TSL HIT" if self.tsl_active else "SL HIT", "SN v3",
+                    )
                     self.virtual_pos, self.live_pnl = 0, 0.0
 
             bull_prob = int(max(15, min(85, 50 + (self.vwap_zscore * 15) + ((self.pcr_val - 1.0) * 100))))
@@ -2848,13 +3287,14 @@ class SharedAngelHub:
 # =========================================================
 @st.cache_resource
 def get_system(build_ver: str = HUB_BUILD_VER):
+    ledger = TradeLedgerStore(LEDGER_FILE)
     v19 = NGEngineV19()
-    sn = SuperNovaV3Engine()
+    sn = SuperNovaV3Engine(ledger=ledger)
     hub = SharedAngelHub(v19, sn)
-    return v19, sn, hub
+    return v19, sn, hub, ledger
 
 
-v19_engine, sn_engine, angel_hub = get_system(HUB_BUILD_VER)
+v19_engine, sn_engine, angel_hub, trade_ledger = get_system(HUB_BUILD_VER)
 
 with st.sidebar:
     st.subheader("Angel One & EIA Settings")
@@ -3251,7 +3691,7 @@ def render_single_frame_cockpit():
     # =========================================================
     # MINIMAL UNDERLINE TABS (ALL SECONDARY DETAILS ORGANIZED)
     # =========================================================
-    tab_depth, tab_pivots, tab_macro, tab_logs = st.tabs(["DEPTH", "PIVOTS", "WEATHER & MACRO", "LOGS"])
+    tab_depth, tab_pivots, tab_acc, tab_macro, tab_logs = st.tabs(["DEPTH", "PIVOTS", "ACCURACY", "WEATHER & MACRO", "LOGS"])
 
     with tab_depth:
         if d and not d.get("is_initializing"):
@@ -3396,6 +3836,153 @@ def render_single_frame_cockpit():
                     """,
                     unsafe_allow_html=True,
                 )
+
+    with tab_acc:
+        ana = trade_ledger.get_analytics()
+        ov = ana["overall"]
+        dy = ana["daily"]
+        wk = ana["weekly"]
+        mo = ana["monthly"]
+
+        def _fmt_pnl(val: float):
+            if val > 0:
+                return f"+₹{val:,.0f}", "#22C55E"
+            if val < 0:
+                return f"-₹{abs(val):,.0f}", "#EF4444"
+            return "₹0", "#F1F5F9"
+
+        def _acc_col(pct: float, total: int):
+            if total == 0:
+                return "#94A3B8"
+            if pct >= 55.0:
+                return "#22C55E"
+            if pct >= 45.0:
+                return "#F59E0B"
+            return "#EF4444"
+
+        ov_acc_col = _acc_col(ov["accuracy"], ov["total"])
+        ov_pnl_txt, ov_pnl_col = _fmt_pnl(ov["pnl"])
+        dy_pnl_txt, dy_pnl_col = _fmt_pnl(dy["pnl"])
+        wk_pnl_txt, wk_pnl_col = _fmt_pnl(wk["pnl"])
+        mo_pnl_txt, mo_pnl_col = _fmt_pnl(mo["pnl"])
+        dy_acc_col = _acc_col(dy["accuracy"], dy["total"])
+        wk_acc_col = _acc_col(wk["accuracy"], wk["total"])
+        mo_acc_col = _acc_col(mo["accuracy"], mo["total"])
+        sync_col = "#22C55E" if ana["sync_mode"] != "LOCAL CSV" else "#F59E0B"
+        sync_bg = "rgba(34,197,94,0.12)" if ana["sync_mode"] != "LOCAL CSV" else "rgba(245,158,11,0.12)"
+        sync_bdr = "rgba(34,197,94,0.40)" if ana["sync_mode"] != "LOCAL CSV" else "rgba(245,158,11,0.40)"
+
+        st.markdown(
+            f"""<div class="it-acc-top">
+<div class="it-card">
+<div class="it-panel-hdr">
+<span>ACCURACY METER</span>
+<span class="it-sync-pill" style="color:{sync_col};background:{sync_bg};border:1px solid {sync_bdr};">● {html_lib.escape(ana['sync_mode'])}</span>
+</div>
+<div class="it-meter-val" style="color:{ov_acc_col};">{ov['accuracy']:.1f}%</div>
+<div class="it-meter-track">
+<div class="it-meter-fill" style="width:{min(100.0, max(0.0, ov['accuracy'])):.1f}%;background:{ov_acc_col};"></div>
+</div>
+<div class="it-meter-stats">
+<div><div style="font-size:10px;color:#94A3B8;">NET PnL</div><div style="font-size:13.5px;font-weight:700;color:{ov_pnl_col};">{ov_pnl_txt}</div></div>
+<div><div style="font-size:10px;color:#94A3B8;">WIN / LOSS</div><div style="font-size:13.5px;font-weight:700;color:#F1F5F9;"><span style="color:#22C55E;">{ov['wins']}W</span> / <span style="color:#EF4444;">{ov['losses']}L</span></div></div>
+<div><div style="font-size:10px;color:#94A3B8;">PROFIT FACTOR</div><div style="font-size:13.5px;font-weight:700;color:#F1F5F9;">{ov['profit_factor']:.2f}</div></div>
+</div>
+</div>
+<div class="it-card">
+<div class="it-panel-hdr">
+<span>DAILY · WEEKLY · MONTHLY PERFORMANCE</span>
+<span style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#94A3B8;">{html_lib.escape(ana['sync_status'])}</span>
+</div>
+<div class="it-period-grid">
+<div class="it-period-box">
+<div class="it-period-lbl">DAILY (TODAY)</div>
+<div class="it-period-pnl" style="color:{dy_pnl_col};">{dy_pnl_txt}</div>
+<div class="it-period-acc" style="color:{dy_acc_col};">ACC: {dy['accuracy']:.1f}%</div>
+<div class="it-period-sub">{dy['wins']}W · {dy['losses']}L · {dy['total']} Trades</div>
+</div>
+<div class="it-period-box">
+<div class="it-period-lbl">WEEKLY (MON–SUN)</div>
+<div class="it-period-pnl" style="color:{wk_pnl_col};">{wk_pnl_txt}</div>
+<div class="it-period-acc" style="color:{wk_acc_col};">ACC: {wk['accuracy']:.1f}%</div>
+<div class="it-period-sub">{wk['wins']}W · {wk['losses']}L · {wk['total']} Trades</div>
+</div>
+<div class="it-period-box">
+<div class="it-period-lbl">MONTHLY (MTD)</div>
+<div class="it-period-pnl" style="color:{mo_pnl_col};">{mo_pnl_txt}</div>
+<div class="it-period-acc" style="color:{mo_acc_col};">ACC: {mo['accuracy']:.1f}%</div>
+<div class="it-period-sub">{mo['wins']}W · {mo['losses']}L · {mo['total']} Trades</div>
+</div>
+</div>
+</div>
+</div>""",
+            unsafe_allow_html=True,
+        )
+
+        recent_trades = ana["recent"]
+        if recent_trades:
+            t_rows = []
+            for t in recent_trades:
+                s_col = "#22C55E" if t["side"] == "BUY" else "#EF4444"
+                p_txt, p_col = _fmt_pnl(t["pnl"])
+                pts_txt = f"{t['points']:+.2f}"
+                t_rows.append(
+                    f"<tr>"
+                    f"<td style='color:#94A3B8;'>{html_lib.escape(t['date'])} {html_lib.escape(t['exit_time'])}</td>"
+                    f"<td style='color:{s_col};font-weight:700;'>{html_lib.escape(t['side'])}</td>"
+                    f"<td style='color:#CBD5E1;'>{html_lib.escape(t['signal'][:22])}</td>"
+                    f"<td style='color:#F1F5F9;'>{t['entry_price']:.1f}</td>"
+                    f"<td style='color:#F1F5F9;'>{t['exit_price']:.1f}</td>"
+                    f"<td style='color:{p_col};'>{pts_txt}</td>"
+                    f"<td style='color:{p_col};font-weight:700;'>{p_txt}</td>"
+                    f"<td style='color:#94A3B8;'>{html_lib.escape(t['exit_reason'])}</td>"
+                    f"</tr>"
+                )
+            st.markdown(
+                f"""<div class="it-card" style="margin-bottom:8px;">
+<div class="it-panel-hdr">
+<span>SAVED TRADE LEDGER (LAST 25 CLOSED TRADES)</span>
+<span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">TOTAL: {ov['total']}</span>
+</div>
+<div class="it-trade-tbl-wrap">
+<table class="it-trade-tbl">
+<tr><th>DATE / EXIT</th><th>SIDE</th><th>SIGNAL</th><th>ENTRY</th><th>EXIT</th><th>PTS</th><th>PnL</th><th>REASON</th></tr>
+{''.join(t_rows)}
+</table>
+</div>
+</div>""",
+                unsafe_allow_html=True,
+            )
+        else:
+            st.markdown(
+                "<div class='it-card' style='text-align:center;color:#94A3B8;padding:18px;font-size:13px;margin-bottom:8px;'>Abhi tak koi closed virtual trade record nahi hua hai. Jaise hi trade SL/TSL ya Signal Reverse par close hoga, yahan automatically save ho jayega.</div>",
+                unsafe_allow_html=True,
+            )
+
+        ac1, ac2 = st.columns([1.2, 1.8], gap="small")
+        with ac1:
+            st.download_button(
+                "⬇ Download Trade Ledger CSV",
+                data=trade_ledger.to_csv_bytes(),
+                file_name=LEDGER_FILE,
+                mime="text/csv",
+                use_container_width=True,
+                key="dl_trade_ledger_csv",
+            )
+        with ac2:
+            with st.expander("Restore / Merge Backup CSV"):
+                up_csv = st.file_uploader(
+                    "Upload NG_Trade_Ledger.csv",
+                    type=["csv"],
+                    key="upload_ledger_csv",
+                    label_visibility="collapsed",
+                )
+                if up_csv is not None:
+                    added_cnt = trade_ledger.import_csv_bytes(up_csv.getvalue())
+                    if added_cnt > 0:
+                        st.success(f"{added_cnt} historical trades restored & merged.")
+                    else:
+                        st.info("No new trades to merge (already up to date).")
 
     with tab_macro:
         st.markdown(
