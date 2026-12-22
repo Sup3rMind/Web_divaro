@@ -24,7 +24,7 @@ from SmartApi.smartWebSocketV2 import SmartWebSocketV2
 # 1. PAGE CONFIG & VISIONOS SINGLE-FRAME LIQUID GLASS CSS
 # =========================================================
 st.set_page_config(
-    page_title="NG Dual Cockpit · VisionOS",
+    page_title="NG Dual Cockpit v3.0 · Institutional Terminal",
     page_icon="📈",
     layout="wide",
     initial_sidebar_state="collapsed",
@@ -33,19 +33,26 @@ st.set_page_config(
 st.markdown(
     """
     <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap');
+
         :root {
-            --glass-bg: #000000;
-            --glass-card: #000000;
-            --glass-border: rgba(0, 245, 255, 0.24);
-            --glass-border-top: rgba(0, 245, 255, 0.45);
-            --cyan: #00F5FF;
-            --green: #00FF88;
-            --red: #FF3B5C;
-            --gold: #FFE600;
-            --amber: #FF9E00;
-            --text: #FFFFFF;
-            --sub: #E2E8F0;
-            --muted: #CBD5E1;
+            --bg-canvas: #000000;
+            --bg-surface: #0D131A;
+            --bg-elevated: #121A24;
+            --border-subtle: #1E293B;
+            --border-strong: #2A384C;
+            --bull: #22C55E;
+            --bull-bg: rgba(34, 197, 94, 0.12);
+            --bull-bdr: rgba(34, 197, 94, 0.40);
+            --bear: #EF4444;
+            --bear-bg: rgba(239, 68, 68, 0.12);
+            --bear-bdr: rgba(239, 68, 68, 0.42);
+            --amber: #F59E0B;
+            --amber-bg: rgba(245, 158, 11, 0.12);
+            --amber-bdr: rgba(245, 158, 11, 0.40);
+            --text-primary: #F1F5F9;
+            --text-secondary: #CBD5E1;
+            --text-muted: #94A3B8;
         }
 
         html, body, #root, .stApp, .main,
@@ -54,8 +61,8 @@ st.markdown(
         [data-testid="stMainBlockContainer"],
         [data-testid="stBottom"],
         [data-testid="stToolbar"] {
-            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", sans-serif !important;
-            color: var(--text) !important;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+            color: var(--text-primary) !important;
             background: #000000 !important;
             background-color: #000000 !important;
             background-image: none !important;
@@ -63,535 +70,518 @@ st.markdown(
 
         header[data-testid="stHeader"] {
             background: #000000 !important;
-            backdrop-filter: blur(12px) !important;
-            border-bottom: 1px solid rgba(0, 245, 255, 0.16) !important;
+            border-bottom: 1px solid #1E293B !important;
         }
 
-        /* Generous top padding so control bar & buttons NEVER get half-hidden under Streamlit header */
         .block-container {
-            padding-top: 4.4rem !important;
-            padding-bottom: 2.8rem !important;
+            padding-top: 4.1rem !important;
+            padding-bottom: 2.6rem !important;
             padding-left: 1.0rem !important;
             padding-right: 1.0rem !important;
-            max-width: 1080px !important;
+            max-width: 1100px !important;
             margin: 0 auto !important;
         }
 
         div[data-testid="stVerticalBlock"] {
-            gap: 0.48rem !important;
+            gap: 0.55rem !important;
         }
 
         /* --- SIDEBAR --- */
         section[data-testid="stSidebar"] {
-            background: #000000 !important;
-            backdrop-filter: blur(28px) saturate(160%) !important;
-            border-right: 1px solid var(--glass-border) !important;
+            background: #070B10 !important;
+            border-right: 1px solid #1E293B !important;
         }
-        section[data-testid="stSidebar"] * { color: #FFFFFF !important; }
+        section[data-testid="stSidebar"] * { color: #F1F5F9 !important; }
         section[data-testid="stSidebar"] input {
-            background: #000000 !important;
-            color: #FFFFFF !important;
-            -webkit-text-fill-color: #FFFFFF !important;
-            border: 1px solid rgba(0, 245, 255, 0.35) !important;
+            background: #0D131A !important;
+            color: #F1F5F9 !important;
+            -webkit-text-fill-color: #F1F5F9 !important;
+            border: 1px solid #2A384C !important;
             border-radius: 8px !important;
         }
 
-        /* --- NEON BUTTONS & DOWNLOAD BUTTONS --- */
+        /* --- INSTITUTIONAL HEADER BRANDING --- */
+        .it-brand-wrap {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            height: 40px;
+        }
+        .it-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+        .it-brand-title {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+            color: #F1F5F9;
+            line-height: 1.1;
+            white-space: nowrap;
+        }
+        .it-brand-sub {
+            font-size: 11px;
+            font-weight: 600;
+            color: #94A3B8;
+            letter-spacing: 0.6px;
+            margin-top: 2px;
+        }
+        .it-live-badge {
+            font-size: 10.5px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        /* --- SINGLE START / STOP BUTTON & DOWNLOAD BUTTONS --- */
         div[data-testid="stButton"] button,
         div[data-testid="stDownloadButton"] button {
-            border-radius: 999px !important;
-            font-weight: 800 !important;
-            font-size: 12.5px !important;
+            border-radius: 8px !important;
+            font-family: "Inter", sans-serif !important;
+            font-weight: 700 !important;
+            font-size: 13.5px !important;
             letter-spacing: 0.35px !important;
-            height: 37px !important;
-            min-height: 37px !important;
-            padding: 0 14px !important;
-            transition: all 0.16s ease !important;
-            backdrop-filter: blur(16px) !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            padding: 0 16px !important;
+            transition: background-color 0.15s ease, border-color 0.15s ease !important;
             color: #FFFFFF !important;
             -webkit-text-fill-color: #FFFFFF !important;
             white-space: nowrap !important;
+            box-shadow: none !important;
         }
+        /* Primary = START ENGINE (Solid Emerald Bull) */
         div[data-testid="stButton"] button[kind="primary"] {
-            background: linear-gradient(135deg, #00E676, #00B8FF) !important;
-            border: 1px solid rgba(0, 255, 136, 0.70) !important;
-            box-shadow: 0 0 16px rgba(0, 245, 255, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.40) !important;
-            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45) !important;
+            background: #22C55E !important;
+            background-color: #22C55E !important;
+            border: 1px solid #16A34A !important;
+            color: #051B0D !important;
+            -webkit-text-fill-color: #051B0D !important;
         }
         div[data-testid="stButton"] button[kind="primary"]:hover {
-            filter: brightness(1.12);
-            transform: translateY(-1px);
-            box-shadow: 0 0 22px rgba(0, 245, 255, 0.58) !important;
+            background: #16A34A !important;
+            border-color: #22C55E !important;
         }
-        div[data-testid="stButton"] button[kind="secondary"],
+        /* Secondary = STOP (Solid Crimson Bear) */
+        div[data-testid="stButton"] button[kind="secondary"] {
+            background: #EF4444 !important;
+            background-color: #EF4444 !important;
+            border: 1px solid #DC2626 !important;
+            color: #FFFFFF !important;
+            -webkit-text-fill-color: #FFFFFF !important;
+        }
+        div[data-testid="stButton"] button[kind="secondary"]:hover {
+            background: #DC2626 !important;
+            border-color: #F87171 !important;
+        }
         div[data-testid="stDownloadButton"] button {
-            background: #000000 !important;
-            border: 1px solid rgba(0, 245, 255, 0.42) !important;
-            box-shadow: 0 0 12px rgba(0, 245, 255, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.16) !important;
+            background: #0D131A !important;
+            border: 1px solid #2A384C !important;
+            color: #F1F5F9 !important;
+            -webkit-text-fill-color: #F1F5F9 !important;
         }
-        div[data-testid="stButton"] button[kind="secondary"]:hover,
         div[data-testid="stDownloadButton"] button:hover {
-            background: #121212 !important;
-            border-color: #00F5FF !important;
-            box-shadow: 0 0 18px rgba(0, 245, 255, 0.42) !important;
+            background: #16202C !important;
+            border-color: #22C55E !important;
         }
         div[data-testid="stButton"] button:disabled {
-            background: rgba(0, 255, 136, 0.12) !important;
-            color: #00FF88 !important;
-            -webkit-text-fill-color: #00FF88 !important;
-            border: 1px solid rgba(0, 255, 136, 0.45) !important;
-            box-shadow: 0 0 12px rgba(0, 255, 136, 0.18) !important;
+            background: #121A24 !important;
+            color: #64748B !important;
+            -webkit-text-fill-color: #64748B !important;
+            border: 1px solid #1E293B !important;
             opacity: 1 !important;
         }
 
-        /* --- NEON JET BLACK SELECTBOX (FIXED WHITE DISABLED STATE) --- */
+        /* --- SELECTBOX (DARK MATTE CHARCOAL, INCLUDING DISABLED STATE) --- */
         div[data-testid="stSelectbox"] div[data-baseweb="select"],
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] [aria-disabled="true"],
         div[data-testid="stSelectbox"] [data-baseweb="select"] *,
         div[data-testid="stSelectbox"] [data-baseweb="base-input"] {
-            background-color: #000000 !important;
-            background: #000000 !important;
-            border-radius: 12px !important;
-            min-height: 37px !important;
-            height: 37px !important;
+            background-color: #0D131A !important;
+            background: #0D131A !important;
+            border-radius: 8px !important;
+            min-height: 40px !important;
+            height: 40px !important;
             opacity: 1 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-            border: 1px solid rgba(0, 245, 255, 0.48) !important;
-            box-shadow: 0 0 12px rgba(0, 245, 255, 0.18) !important;
+            border: 1px solid #2A384C !important;
             padding-top: 0 !important;
             padding-bottom: 0 !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
         div[data-testid="stSelectbox"] div[data-baseweb="select"] input {
-            background: #000000 !important;
-            background-color: #000000 !important;
-            color: #00F5FF !important;
-            -webkit-text-fill-color: #00F5FF !important;
-            font-weight: 700 !important;
-            font-size: 13px !important;
-            text-shadow: 0 0 8px rgba(0, 245, 255, 0.35) !important;
+            background: #0D131A !important;
+            background-color: #0D131A !important;
+            color: #F1F5F9 !important;
+            -webkit-text-fill-color: #F1F5F9 !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-weight: 600 !important;
+            font-size: 13.5px !important;
         }
         div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
-            fill: #00F5FF !important;
+            fill: #94A3B8 !important;
             background: transparent !important;
         }
         div[data-baseweb="popover"],
         div[data-baseweb="popover"] ul[role="listbox"] {
-            background-color: #000000 !important;
-            border: 1px solid rgba(0, 245, 255, 0.40) !important;
-            border-radius: 12px !important;
+            background-color: #0D131A !important;
+            border: 1px solid #2A384C !important;
+            border-radius: 8px !important;
         }
         div[data-baseweb="popover"] li[role="option"] {
-            background-color: #000000 !important;
-            color: #FFFFFF !important;
-            font-size: 12.5px !important;
-            font-weight: 600 !important;
+            background-color: #0D131A !important;
+            color: #F1F5F9 !important;
+            font-family: "JetBrains Mono", monospace !important;
+            font-size: 13px !important;
         }
         div[data-baseweb="popover"] li[role="option"]:hover,
         div[data-baseweb="popover"] li[aria-selected="true"] {
-            background-color: rgba(0, 245, 255, 0.16) !important;
-            color: #00F5FF !important;
+            background-color: #16202C !important;
+            color: #22C55E !important;
         }
 
-        /* --- BRIGHT NEON SEGMENTED PILL TAB BAR --- */
+        /* --- MINIMAL INSTITUTIONAL UNDERLINE TABS --- */
         div[data-testid="stTabs"] [role="tablist"],
         div[data-testid="stTabs"] [data-baseweb="tab-list"] {
-            background: #000000 !important;
-            border: 1px solid rgba(0, 245, 255, 0.32) !important;
-            border-radius: 999px !important;
-            padding: 4px !important;
-            gap: 4px !important;
+            background: transparent !important;
+            border: none !important;
+            border-bottom: 1px solid #1E293B !important;
+            border-radius: 0 !important;
+            padding: 0 !important;
+            gap: 22px !important;
             margin-top: 4px !important;
-            margin-bottom: 8px !important;
-            justify-content: space-between !important;
-            box-shadow: 0 0 14px rgba(0, 245, 255, 0.14) !important;
+            margin-bottom: 10px !important;
+            box-shadow: none !important;
         }
         div[data-testid="stTabs"] [data-baseweb="tab-highlight"] {
-            display: none !important;
+            background-color: #22C55E !important;
+            height: 2px !important;
         }
         div[data-testid="stTabs"] button[role="tab"],
         div[data-testid="stTabs"] button[data-baseweb="tab"] {
-            flex: 1 !important;
-            border-radius: 999px !important;
-            padding: 5px 12px !important;
-            height: 32px !important;
-            font-size: 12px !important;
-            font-weight: 800 !important;
-            letter-spacing: 0.5px !important;
-            color: #E2E8F0 !important;
+            flex: 0 0 auto !important;
+            border-radius: 0 !important;
+            padding: 8px 4px !important;
+            height: 36px !important;
+            font-size: 13px !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.6px !important;
+            color: #94A3B8 !important;
             opacity: 1 !important;
             background: transparent !important;
-            border: 1px solid transparent !important;
+            border: none !important;
+            border-bottom: 2px solid transparent !important;
         }
         div[data-testid="stTabs"] button[role="tab"] p,
         div[data-testid="stTabs"] button[role="tab"] *,
         div[data-testid="stTabs"] button[data-baseweb="tab"] p,
         div[data-testid="stTabs"] button[data-baseweb="tab"] * {
-            color: #E2E8F0 !important;
-            -webkit-text-fill-color: #E2E8F0 !important;
-            font-weight: 800 !important;
-            font-size: 12px !important;
+            color: #94A3B8 !important;
+            -webkit-text-fill-color: #94A3B8 !important;
+            font-weight: 700 !important;
+            font-size: 13px !important;
             opacity: 1 !important;
         }
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"],
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] {
-            background: rgba(0, 245, 255, 0.20) !important;
-            color: #00F5FF !important;
-            border: 1px solid rgba(0, 245, 255, 0.65) !important;
-            box-shadow: 0 0 14px rgba(0, 245, 255, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+            background: transparent !important;
+            color: #22C55E !important;
+            border-bottom: 2px solid #22C55E !important;
+            box-shadow: none !important;
         }
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] p,
         div[data-testid="stTabs"] button[role="tab"][aria-selected="true"] *,
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] p,
         div[data-testid="stTabs"] button[data-baseweb="tab"][aria-selected="true"] * {
-            color: #00F5FF !important;
-            -webkit-text-fill-color: #00F5FF !important;
-            text-shadow: 0 0 8px rgba(0, 245, 255, 0.65) !important;
+            color: #22C55E !important;
+            -webkit-text-fill-color: #22C55E !important;
         }
 
-        /* --- LAYER 1: NEON COMPACT MARKET BAR --- */
-        .vg-market-bar {
-            background: #000000;
-            backdrop-filter: blur(22px) saturate(180%);
-            -webkit-backdrop-filter: blur(22px) saturate(180%);
-            border: 1px solid rgba(0, 245, 255, 0.34);
-            border-top-color: rgba(0, 245, 255, 0.60);
-            border-radius: 15px;
-            padding: 8px 13px;
-            box-shadow: 0 0 20px rgba(0, 245, 255, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+        /* --- UNIFIED MAIN CARD --- */
+        .it-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 14px 16px;
+        }
+        .it-conf-banner {
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-        .vg-mkt-left {
-            display: flex;
-            align-items: center;
-            gap: 9px;
-            flex-wrap: wrap;
-        }
-        .vg-sym-title {
             font-size: 14.5px;
             font-weight: 800;
-            letter-spacing: 0.4px;
-            color: #FFFFFF;
-            text-shadow: 0 0 10px rgba(0, 245, 255, 0.45);
-            white-space: nowrap;
+            letter-spacing: 0.45px;
+            border-width: 1px;
+            border-style: solid;
         }
-        .vg-status-row {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-        .vg-mini-badge {
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 999px;
-            background: rgba(0, 245, 255, 0.10);
-            border: 1px solid rgba(0, 245, 255, 0.32);
-            color: #FFFFFF;
-            white-space: nowrap;
-        }
-        .vg-pill-strip {
+
+        /* --- 5-COLUMN KEY METRICS ROW --- */
+        .it-metrics-grid {
             display: grid;
-            grid-template-columns: repeat(4, minmax(108px, 1fr));
-            gap: 7px;
-            flex: 1;
-            max-width: 580px;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 10px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid #1E293B;
+            margin-bottom: 14px;
         }
-        .vg-stat-pill {
-            background: #000000;
-            border: 1px solid rgba(0, 245, 255, 0.28);
-            border-radius: 10px;
-            padding: 5px 8px;
-            text-align: center;
-            font-variant-numeric: tabular-nums;
+        .it-metric-cell {
+            padding-right: 10px;
+            border-right: 1px solid #1E293B;
             min-width: 0;
-            box-shadow: inset 0 0 10px rgba(0, 245, 255, 0.06);
+            font-variant-numeric: tabular-nums;
         }
-        .vg-stat-lbl {
-            font-size: 10px;
-            font-weight: 800;
-            color: #CBD5E1;
-            letter-spacing: 0.5px;
+        .it-metric-cell:last-child {
+            border-right: none;
+            padding-right: 0;
+        }
+        .it-m-lbl {
+            font-size: 11px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.6px;
+            margin-bottom: 4px;
+        }
+        .it-m-val {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 20px;
+            font-weight: 700;
             line-height: 1.15;
-        }
-        .vg-stat-val {
-            font-size: 15px;
-            font-weight: 900;
-            line-height: 1.25;
             white-space: nowrap;
             overflow: hidden;
             text-overflow: ellipsis;
-            text-shadow: 0 0 10px currentColor;
+        }
+        .it-m-sub {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            font-weight: 600;
+            margin-top: 3px;
+            color: #94A3B8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
 
-        /* --- LAYER 2: NEON DUAL-ENGINE HERO CARD --- */
-        .vg-hero-card {
-            background: #000000;
-            backdrop-filter: blur(24px) saturate(185%);
-            -webkit-backdrop-filter: blur(24px) saturate(185%);
-            border: 1px solid rgba(0, 245, 255, 0.30);
-            border-top-color: rgba(0, 245, 255, 0.55);
-            border-radius: 18px;
-            padding: 11px 13px;
-            box-shadow: 0 0 24px rgba(0, 245, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.18);
-        }
-        .vg-conf-banner {
-            border-radius: 11px;
-            padding: 7px 12px;
+        /* --- PAIRED DUAL FLOW & MOMENTUM SECTION --- */
+        .it-section-title {
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #94A3B8;
+            letter-spacing: 0.7px;
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 13.5px;
-            font-weight: 900;
-            letter-spacing: 0.55px;
-            border-width: 1.5px;
-            border-style: solid;
-            text-shadow: 0 0 10px currentColor;
-            box-shadow: 0 0 16px rgba(0, 245, 255, 0.16);
         }
-        .vg-dual-grid {
-            display: grid;
-            grid-template-columns: 1fr 1.12fr;
-            gap: 13px;
-            align-items: stretch;
+        .it-flow-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
         }
-        .vg-eng-col {
-            min-width: 0;
-        }
-        .vg-eng-col-right {
-            border-left: 1px solid rgba(0, 245, 255, 0.22);
-            padding-left: 13px;
-        }
-        .vg-eng-head {
-            font-size: 11px;
-            font-weight: 800;
-            letter-spacing: 0.55px;
-            color: #E2E8F0;
-            margin-bottom: 4px;
+        .it-flow-row-hdr {
             display: flex;
             justify-content: space-between;
             align-items: center;
-        }
-        .vg-eng-signal {
-            font-size: 18px;
-            font-weight: 900;
-            line-height: 1.18;
-            margin-bottom: 8px;
-            letter-spacing: 0.3px;
-            word-break: break-word;
-            text-shadow: 0 0 12px currentColor;
-        }
-        /* --- BRIGHT NEON FLOW BAR --- */
-        .vg-flow-box {
-            background: #000000;
-            border: 1px solid rgba(0, 245, 255, 0.32);
-            border-radius: 11px;
-            padding: 7px 10px;
-            margin-bottom: 8px;
-            box-shadow: inset 0 0 12px rgba(0, 245, 255, 0.08);
-        }
-        .vg-flow-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 12px;
-            font-weight: 800;
-            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 5px;
             font-variant-numeric: tabular-nums;
-            text-shadow: 0 0 8px currentColor;
         }
-        .vg-flow-track {
-            height: 10px;
+        .it-flow-track {
+            height: 9px;
             border-radius: 999px;
-            background: rgba(255, 255, 255, 0.14);
-            border: 1px solid rgba(255, 255, 255, 0.18);
+            background: #1A2330;
             overflow: hidden;
         }
-        .vg-flow-fill {
+        .it-flow-fill {
             height: 100%;
             border-radius: 999px;
             transition: width 0.25s ease;
         }
-        .vg-pill-wrap {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 5px;
-        }
-        .vg-chk-pill {
-            font-family: "SF Mono", Consolas, monospace;
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 3px 8px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 255, 255, 0.20);
-        }
-        .vg-sn-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-        .vg-sn-mini {
-            background: #000000;
-            border: 1px solid rgba(0, 245, 255, 0.24);
-            border-radius: 10px;
-            padding: 6px 9px;
-            font-variant-numeric: tabular-nums;
-            min-width: 0;
-        }
-        .vg-sn-mini-lbl {
-            font-size: 10px;
-            font-weight: 800;
-            color: #CBD5E1;
-            letter-spacing: 0.45px;
-            line-height: 1.15;
-        }
-        .vg-sn-mini-val {
-            font-size: 13px;
-            font-weight: 900;
-            line-height: 1.3;
-            margin-top: 2px;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            text-shadow: 0 0 9px currentColor;
-        }
-        .vg-warn-strip {
-            margin-top: 7px;
-            font-size: 11px;
-            font-weight: 800;
-            padding: 4px 8px;
-            border-radius: 8px;
-            text-align: center;
-            letter-spacing: 0.4px;
-        }
 
-        /* --- LAYER 3: BRIGHT NEON TAB CONTENT PANELS --- */
-        .vg-depth-layout {
-            display: grid;
-            grid-template-columns: 1.25fr 1fr;
-            gap: 10px;
-            align-items: stretch;
-        }
-        .vg-glass-panel {
-            background: var(--glass-card);
-            backdrop-filter: blur(20px) saturate(175%);
-            -webkit-backdrop-filter: blur(20px) saturate(175%);
-            border: 1px solid rgba(0, 245, 255, 0.26);
-            border-top-color: rgba(0, 245, 255, 0.48);
-            border-radius: 15px;
-            padding: 10px 13px;
-            color: #FFFFFF;
-            box-shadow: 0 0 18px rgba(0, 245, 255, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-        }
-        .vg-panel-hdr {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 11.5px;
-            font-weight: 800;
-            letter-spacing: 0.5px;
-            color: #FFFFFF;
-            margin-bottom: 6px;
-            padding-bottom: 5px;
-            border-bottom: 1px solid rgba(0, 245, 255, 0.20);
-        }
-        .vg-depth-tbl {
-            width: 100%;
-            border-collapse: collapse;
-            font-family: "SF Mono", Consolas, monospace;
-            font-size: 12.5px;
-            font-variant-numeric: tabular-nums;
-        }
-        .vg-depth-tbl th {
-            color: #CBD5E1;
-            font-size: 10.5px;
-            font-weight: 800;
-            padding: 3px 5px 5px 5px;
-            border-bottom: 1px solid rgba(0, 245, 255, 0.18);
-        }
-        .vg-depth-tbl td {
-            padding: 3.5px 6px;
-            font-weight: 800;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            text-shadow: 0 0 7px currentColor;
-        }
-        .vg-depth-foot {
-            margin-top: 7px;
-            padding-top: 5px;
-            border-top: 1px solid rgba(0, 245, 255, 0.18);
-            display: flex;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px;
-            font-family: "SF Mono", Consolas, monospace;
-            font-size: 11.5px;
-            font-weight: 800;
-        }
-        .vg-matrix-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-            gap: 6px;
-        }
-        .vg-matrix-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: #000000;
-            border: 1px solid rgba(0, 245, 255, 0.22);
-            border-radius: 9px;
-            padding: 5px 10px;
-            font-family: "SF Mono", Consolas, monospace;
-            font-size: 12px;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-        }
-        .vg-log-box {
-            background: #000000;
-            border: 1px solid rgba(0, 245, 255, 0.30);
-            border-radius: 12px;
-            padding: 9px 11px;
-            height: 185px;
-            overflow-y: auto;
-            font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
-            font-size: 11.5px;
-            line-height: 1.5;
-            color: #FFFFFF;
-            white-space: pre-wrap;
-            word-break: break-word;
-        }
-        .vg-footer-bar {
-            background: #000000;
-            backdrop-filter: blur(18px);
-            border: 1px solid rgba(0, 245, 255, 0.34);
-            border-radius: 13px;
-            padding: 8px 13px;
-            font-family: "SF Mono", Consolas, monospace;
-            font-size: 11.5px;
-            font-weight: 700;
+        /* --- CHECKLIST PILLS + EARLY WARNING --- */
+        .it-pills-bar {
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
-            box-shadow: 0 0 16px rgba(0, 245, 255, 0.14);
+            padding-bottom: 14px;
+            border-bottom: 1px solid #1E293B;
+            margin-bottom: 14px;
+        }
+        .it-pill-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+        .it-chk-pill {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #2A384C;
+        }
+        .it-warn-chip {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
         }
 
-        @media (max-width: 720px) {
-            .block-container { padding-top: 4.2rem !important; padding-bottom: 5.5rem !important; }
-            .vg-pill-strip { grid-template-columns: repeat(2, 1fr); max-width: 100%; }
-            .vg-dual-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
-            .vg-eng-col-right { padding-left: 8px; }
-            .vg-eng-signal { font-size: 14px; }
-            .vg-sn-grid { grid-template-columns: 1fr; }
-            .vg-depth-layout { grid-template-columns: 1fr; }
+        /* --- DUAL ENGINE SIGNAL STRIP --- */
+        .it-signal-strip {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            background: #090D13;
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 11px 14px;
+        }
+        .it-sig-col {
+            min-width: 0;
+        }
+        .it-sig-col-right {
+            border-left: 1px solid #1E293B;
+            padding-left: 14px;
+        }
+        .it-sig-main {
+            font-size: 16px;
+            font-weight: 800;
+            line-height: 1.25;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .it-sig-sub {
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12.5px;
+            font-weight: 600;
+            margin-top: 4px;
+            color: #94A3B8;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* --- TAB CONTENT PANELS --- */
+        .it-depth-layout {
+            display: grid;
+            grid-template-columns: 1.35fr 1fr;
+            gap: 12px;
+            align-items: stretch;
+        }
+        .it-panel-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12.5px;
+            font-weight: 700;
+            letter-spacing: 0.55px;
+            color: #F1F5F9;
+            margin-bottom: 10px;
+            padding-bottom: 7px;
+            border-bottom: 1px solid #1E293B;
+        }
+        .it-depth-tbl {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13.5px;
+            font-variant-numeric: tabular-nums;
+        }
+        .it-depth-tbl th {
+            color: #94A3B8;
+            font-size: 11.5px;
+            font-weight: 700;
+            padding: 4px 6px 7px 6px;
+            border-bottom: 1px solid #1E293B;
+        }
+        .it-depth-tbl td {
+            padding: 5px 7px;
+            font-weight: 700;
+            border-bottom: 1px solid #121A24;
+        }
+        .it-depth-foot {
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #1E293B;
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .it-matrix-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(152px, 1fr));
+            gap: 7px;
+        }
+        .it-matrix-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #090D13;
+            border: 1px solid #1E293B;
+            border-radius: 8px;
+            padding: 6px 10px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 13px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+        .it-log-box {
+            background: #070B10;
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 10px 12px;
+            height: 200px;
+            overflow-y: auto;
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 12.5px;
+            line-height: 1.55;
+            color: #E2E8F0;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .it-footer-bar {
+            background: #0A0F15;
+            border: 1px solid #1E293B;
+            border-radius: 10px;
+            padding: 9px 14px;
+            margin-top: 4px;
+            font-family: "JetBrains Mono", monospace;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        @media (max-width: 760px) {
+            .block-container { padding-top: 3.9rem !important; padding-bottom: 5.2rem !important; }
+            .it-metrics-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+            .it-metric-cell { border-right: none; padding-right: 0; border-bottom: 1px solid #1E293B; padding-bottom: 8px; }
+            .it-m-val { font-size: 18px; }
+            .it-signal-strip { grid-template-columns: 1fr; gap: 10px; }
+            .it-sig-col-right { border-left: none; padding-left: 0; border-top: 1px solid #1E293B; padding-top: 10px; }
+            .it-depth-layout { grid-template-columns: 1fr; }
         }
     </style>
     """,
@@ -612,7 +602,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v6_8_pure_green_red_bar"
+HUB_BUILD_VER = "v7_0_institutional_terminal"
 
 
 def now_ist() -> datetime.datetime:
@@ -634,13 +624,27 @@ def get_password_secret() -> str:
 
 
 def get_noaa_secret() -> str:
-    """Supports NOAA_API_KEY, NOAA_TOKEN, NOAA_KEY, or NOAA in Streamlit Secrets/env."""
-    return (
+    """Supports NOAA_API_KEY, NOAA_TOKEN, NOAA_KEY, NOAA, WEATHER_API_KEY, or WEATHER_KEY in Secrets/env."""
+    raw = (
         get_secret("NOAA_API_KEY")
         or get_secret("NOAA_TOKEN")
         or get_secret("NOAA_KEY")
         or get_secret("NOAA")
+        or get_secret("WEATHER_API_KEY")
+        or get_secret("WEATHER_KEY")
     )
+    return raw.strip().strip('"').strip("'")
+
+
+def get_eia_secret() -> str:
+    """Supports EIA_API_KEY, EIA_KEY, EIA_TOKEN, or EIA in Streamlit Secrets/env."""
+    raw = (
+        get_secret("EIA_API_KEY")
+        or get_secret("EIA_KEY")
+        or get_secret("EIA_TOKEN")
+        or get_secret("EIA")
+    )
+    return raw.strip().strip('"').strip("'")
 
 
 def log_sn_error(context_name: str):
@@ -773,14 +777,14 @@ class NGEngineV19:
 
                     if "eia" in title_lower or "storage" in title_lower:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH INVENTORY", "#00F5FF"
+                            impact, color = "[+] BULLISH INVENTORY", "#38BDF8"
                         else:
-                            impact, color = "[-] BEARISH INVENTORY", "#00F5FF"
+                            impact, color = "[-] BEARISH INVENTORY", "#38BDF8"
                     else:
                         if b_score > br_score:
-                            impact, color = "[+] BULLISH", "#00FF88"
+                            impact, color = "[+] BULLISH", "#22C55E"
                         elif br_score > b_score:
-                            impact, color = "[-] BEARISH", "#FF3B5C"
+                            impact, color = "[-] BEARISH", "#EF4444"
                         else:
                             impact, color = "[=] NEUTRAL", "#FFFFFF"
 
@@ -1017,14 +1021,14 @@ class NGEngineV19:
             raw_sig, raw_col = "TRACKING TREND", "#CBD5E1"
             if cond_zone and cond_atr and cond_mom:
                 if signal_dir == "BUY" and cond_vwap_buy:
-                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#00FF88"
+                    raw_sig, raw_col = f"BUY CONFIRMED ({self.active_zone})", "#22C55E"
                 elif signal_dir == "SELL" and cond_vwap_sell:
-                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#FF3B5C"
+                    raw_sig, raw_col = f"SELL CONFIRMED ({self.active_zone})", "#EF4444"
             elif cond_zone and cond_pre_atr and self.early_warning_active:
                 if signal_dir == "BUY":
-                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#00F5FF"
+                    raw_sig, raw_col = f"PRE-BUY EDGE ({self.active_zone})", "#38BDF8"
                 elif signal_dir == "SELL":
-                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#FF9E00"
+                    raw_sig, raw_col = f"PRE-SELL EDGE ({self.active_zone})", "#F59E0B"
 
             self.cond_vwap_ok = cond_vwap_buy or cond_vwap_sell
             self.cond_mom = cond_mom
@@ -1088,7 +1092,7 @@ class SuperNovaV3Engine:
         self.api_key = get_secret("API_KEY")
         self.DYNAMIC_TOKEN = None
         self.running = True
-        self.eia_api_key = get_secret("EIA_API_KEY")
+        self.eia_api_key = get_eia_secret()
         self.noaa_api_key = get_noaa_secret()
         self.noaa_obs_cache = ("", "#CBD5E1")
         self.noaa_obs_ts = 0.0
@@ -1353,13 +1357,13 @@ class SuperNovaV3Engine:
 
             if not self.pivots_ready:
                 self.pivot_error = self.pivot_error or "no OHLC received"
-                self._emit_sys("PIVOTS: NO DATA", "#FF3B5C")
+                self._emit_sys("PIVOTS: NO DATA", "#EF4444")
                 if not self.pivot_retry_running:
                     threading.Thread(target=self.pivot_retry_worker, daemon=True).start()
         except Exception as e:
             log_sn_error("Pivot Fetch")
             self.pivot_error = f"pivot fetch failed: {type(e).__name__}"
-            self._emit_sys("PIVOTS: NO DATA", "#FF3B5C")
+            self._emit_sys("PIVOTS: NO DATA", "#EF4444")
 
     def pivot_retry_worker(self):
         if self.pivot_retry_running:
@@ -1478,7 +1482,7 @@ class SuperNovaV3Engine:
                 if self.last_tick_ts and (now - self.last_tick_ts) > 10:
                     if not self.data_stale:
                         self.data_stale = True
-                        self._emit_sys("DATA STALE ⚠️", "#FF3B5C")
+                        self._emit_sys("DATA STALE ⚠️", "#EF4444")
                     if now - self.last_reconnect_ts > 30:
                         self.last_reconnect_ts = now
                         if callable(self.on_reconnect_request):
@@ -1577,21 +1581,21 @@ class SuperNovaV3Engine:
                         if is_winter:
                             tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm | HDD {hdd:.1f}"
                             if anom <= -2.5:
-                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                                return f"BULLISH 🚀 [{tag}]", "#22C55E"
                             elif anom >= 2.5:
-                                return f"BEARISH 📉 [{tag}]", "#FF3B5C"
+                                return f"BEARISH 📉 [{tag}]", "#EF4444"
                             return f"NEUTRAL [{tag}]", "#FFFFFF"
                         elif is_summer:
                             tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm | CDD {cdd:.1f}"
                             if anom >= 2.5:
-                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                                return f"BULLISH 🚀 [{tag}]", "#22C55E"
                             elif anom <= -2.5:
-                                return f"BEARISH 📉 [{tag}]", "#FF3B5C"
+                                return f"BEARISH 📉 [{tag}]", "#EF4444"
                             return f"NEUTRAL [{tag}]", "#FFFFFF"
                         else:
                             tag = f"{avg_t:.1f}°F | {anom:+.1f}°F vs Norm"
                             if abs(anom) >= 4.0:
-                                return f"BULLISH 🚀 [{tag}]", "#00FF88"
+                                return f"BULLISH 🚀 [{tag}]", "#22C55E"
                             return f"NEUTRAL [{tag}]", "#FFFFFF"
 
                     # 1) 1-7D & 8-14D Multi-Hub Forecast (Single batch call for Chicago, NY, Houston)
@@ -1630,15 +1634,17 @@ class SuperNovaV3Engine:
                         w1_impact, w1_col = f"NEUTRAL [Forecast HTTP {res.status_code}]", "#FFFFFF"
                         w4_impact, w4_col = f"NEUTRAL [Forecast HTTP {res.status_code}]", "#FFFFFF"
 
-                    # 2) Official NOAA CDO Observed Station Check (cached 30 min to respect NOAA rate limits)
-                    if self.noaa_api_key:
-                        if time.time() - self.noaa_obs_ts < 1800 and self.noaa_obs_cache[0]:
-                            noaa_obs_txt, noaa_obs_col = self.noaa_obs_cache
-                        else:
+                    # 2) Official NOAA Observed Check (NCEI CDO v2 Direct + Official NOAA NWS Airport Fallback)
+                    if time.time() - self.noaa_obs_ts < 1800 and self.noaa_obs_cache[0]:
+                        noaa_obs_txt, noaa_obs_col = self.noaa_obs_cache
+                    else:
+                        cdo_ok = False
+                        cdo_err_note = ""
+                        if self.noaa_api_key:
                             try:
-                                end_d = now_ist().date()
-                                start_d = end_d - datetime.timedelta(days=5)
-                                noaa_url = "https://www.ncdc.noaa.gov/cdo-web/api/v2/data"
+                                us_now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6))).date()
+                                start_d = us_now - datetime.timedelta(days=5)
+                                noaa_url = "https://www.ncei.noaa.gov/cdo-web/api/v2/data"
                                 noaa_params = [
                                     ("datasetid", "GHCND"),
                                     ("stationid", "GHCND:USW00094846"),  # Chicago O'Hare
@@ -1649,12 +1655,13 @@ class SuperNovaV3Engine:
                                     ("datatypeid", "TMIN"),
                                     ("units", "standard"),
                                     ("startdate", start_d.strftime("%Y-%m-%d")),
-                                    ("enddate", end_d.strftime("%Y-%m-%d")),
+                                    ("enddate", us_now.strftime("%Y-%m-%d")),
                                     ("limit", "100"),
                                 ]
+                                clean_noaa_tok = self.noaa_api_key.strip().strip('"').strip("'")
                                 n_res = requests.get(
                                     noaa_url,
-                                    headers={"token": self.noaa_api_key},
+                                    headers={"token": clean_noaa_tok, "User-Agent": "NGDualCockpit/1.0"},
                                     params=noaa_params,
                                     timeout=8,
                                 )
@@ -1687,21 +1694,60 @@ class SuperNovaV3Engine:
                                         obs_t = w_sum / wt_sum
                                         obs_anom = obs_t - weighted_normal
                                         obs_col = (
-                                            "#00FF88" if ((is_winter and obs_anom <= -2.5) or (is_summer and obs_anom >= 2.5))
-                                            else ("#FF3B5C" if ((is_winter and obs_anom >= 2.5) or (is_summer and obs_anom <= -2.5)) else "#00F5FF")
+                                            "#22C55E" if ((is_winter and obs_anom <= -2.5) or (is_summer and obs_anom >= 2.5))
+                                            else ("#EF4444" if ((is_winter and obs_anom >= 2.5) or (is_summer and obs_anom <= -2.5)) else "#38BDF8")
                                         )
-                                        noaa_obs_txt = f"LIVE · {obs_t:.1f}°F ({obs_anom:+.1f}°F vs Norm)"
+                                        noaa_obs_txt = f"CDO LIVE · {obs_t:.1f}°F ({obs_anom:+.1f}°F vs Norm)"
                                         noaa_obs_col = obs_col
-                                    else:
-                                        noaa_obs_txt, noaa_obs_col = "CONNECTED (Awaiting daily GHCND)", "#00F5FF"
-                                    self.noaa_obs_cache = (noaa_obs_txt, noaa_obs_col)
-                                    self.noaa_obs_ts = time.time()
-                                elif n_res.status_code in (400, 401, 403):
-                                    noaa_obs_txt, noaa_obs_col = f"Auth Error (HTTP {n_res.status_code})", "#FF3B5C"
+                                        cdo_ok = True
                                 else:
-                                    noaa_obs_txt, noaa_obs_col = f"API Busy (HTTP {n_res.status_code})", "#FFE600"
+                                    cdo_err_note = f"CDO HTTP {n_res.status_code}"
                             except Exception:
-                                noaa_obs_txt, noaa_obs_col = "Timeout (Using Multi-Hub Forecast)", "#FFE600"
+                                cdo_err_note = "CDO Timeout"
+
+                        # Official NOAA NWS Live Airport Stations Fallback (KORD Chicago, KNYC NY, KIAH Houston)
+                        if not cdo_ok:
+                            try:
+                                nws_stations = [("KORD", 0.40), ("KNYC", 0.35), ("KIAH", 0.25)]
+                                nws_sum, nws_wt = 0.0, 0.0
+                                nws_headers = {
+                                    "User-Agent": "(NGDualCockpit, support@webdivaro.app)",
+                                    "Accept": "application/geo+json",
+                                }
+                                for st_code, wt in nws_stations:
+                                    try:
+                                        r_nws = requests.get(
+                                            f"https://api.weather.gov/stations/{st_code}/observations/latest",
+                                            headers=nws_headers,
+                                            timeout=6,
+                                        )
+                                        if r_nws.status_code == 200:
+                                            t_c = ((r_nws.json().get("properties") or {}).get("temperature") or {}).get("value")
+                                            if t_c is not None:
+                                                t_f = (float(t_c) * 9.0 / 5.0) + 32.0
+                                                nws_sum += t_f * wt
+                                                nws_wt += wt
+                                    except Exception:
+                                        pass
+                                if nws_wt > 0:
+                                    obs_t = nws_sum / nws_wt
+                                    obs_anom = obs_t - weighted_normal
+                                    obs_col = (
+                                        "#22C55E" if ((is_winter and obs_anom <= -2.5) or (is_summer and obs_anom >= 2.5))
+                                        else ("#EF4444" if ((is_winter and obs_anom >= 2.5) or (is_summer and obs_anom <= -2.5)) else "#38BDF8")
+                                    )
+                                    noaa_obs_txt = f"NWS LIVE · {obs_t:.1f}°F ({obs_anom:+.1f}°F vs Norm)"
+                                    noaa_obs_col = obs_col
+                                    cdo_ok = True
+                                elif cdo_err_note:
+                                    noaa_obs_txt, noaa_obs_col = f"{cdo_err_note} (NWS Busy)", "#F59E0B"
+                            except Exception:
+                                if cdo_err_note:
+                                    noaa_obs_txt, noaa_obs_col = f"{cdo_err_note}", "#F59E0B"
+
+                        if cdo_ok:
+                            self.noaa_obs_cache = (noaa_obs_txt, noaa_obs_col)
+                            self.noaa_obs_ts = time.time()
                 except Exception:
                     w1_impact, w1_col = "NEUTRAL [Weather Error]", "#FFFFFF"
                     w4_impact, w4_col = "NEUTRAL [Weather Error]", "#FFFFFF"
@@ -1731,17 +1777,17 @@ class SuperNovaV3Engine:
                                     date_str = records[0]["period"]
                                     eia_html = (
                                         f"<table width='100%' style='font-size:10.5px;border:none;line-height:1.45;'>"
-                                        f"<tr><td style='color:#CBD5E1;'>LATEST ({date_str})</td><td style='color:#00FF88;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
-                                        f"<tr><td style='color:#CBD5E1;'>TOTAL STOR</td><td style='color:#FFE600;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
+                                        f"<tr><td style='color:#CBD5E1;'>LATEST ({date_str})</td><td style='color:#22C55E;'>: <b>{diff_actual:+.1f} Bcf</b></td></tr>"
+                                        f"<tr><td style='color:#CBD5E1;'>TOTAL STOR</td><td style='color:#F59E0B;'>: <b>{latest_val:,.0f} Bcf</b></td></tr>"
                                         f"</table>"
                                     )
                         else:
-                            eia_html = f"<span style='color:#FF3B5C;'>EIA API Error: {response.status_code}</span>"
+                            eia_html = f"<span style='color:#EF4444;'>EIA API Error: {response.status_code}</span>"
                     if not eia_html:
                         eia_html = "<span style='color:#CBD5E1;'>EIA_API_KEY Secrets me add karein.</span>"
                 except Exception:
                     log_sn_error("EIA Fetcher")
-                    eia_html = "<span style='color:#FF3B5C;'>Failed to fetch live EIA API.</span>"
+                    eia_html = "<span style='color:#EF4444;'>Failed to fetch live EIA API.</span>"
 
                 hardcore_keywords = [
                     "bcf", "storage", "inventory", "draw", "build", "hurricane",
@@ -1787,7 +1833,7 @@ class SuperNovaV3Engine:
                 bear_words = ["down", "fall", "drop", "lower", "loss", "inventory", "warm", "bearish", "plunge", "slump"]
 
                 count = 0
-                top_tag, top_tag_col, top_title_raw = "[INFO]", "#FFE600", "NO HIGH-IMPACT MACRO TRIGGERS"
+                top_tag, top_tag_col, top_title_raw = "[INFO]", "#F59E0B", "NO HIGH-IMPACT MACRO TRIGGERS"
                 total_macro_score = 0.0
 
                 for t in all_titles:
@@ -1813,11 +1859,11 @@ class SuperNovaV3Engine:
                     total_macro_score += score
 
                     if score > 0:
-                        prefix, tag_txt, t_col = "<span style='color:#00FF88;font-weight:bold;'>[BULL]</span>", "[BULL]", "#00FF88"
+                        prefix, tag_txt, t_col = "<span style='color:#22C55E;font-weight:bold;'>[BULL]</span>", "[BULL]", "#22C55E"
                     elif score < 0:
-                        prefix, tag_txt, t_col = "<span style='color:#FF3B5C;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#FF3B5C"
+                        prefix, tag_txt, t_col = "<span style='color:#EF4444;font-weight:bold;'>[BEAR]</span>", "[BEAR]", "#EF4444"
                     else:
-                        prefix, tag_txt, t_col = "<span style='color:#FFE600;font-weight:bold;'>[INFO]</span>", "[INFO]", "#FFE600"
+                        prefix, tag_txt, t_col = "<span style='color:#F59E0B;font-weight:bold;'>[INFO]</span>", "[INFO]", "#F59E0B"
 
                     safe_t = html_lib.escape(t)
                     disp_t = safe_t[:54] + "..." if len(safe_t) > 54 else safe_t
@@ -1845,7 +1891,7 @@ class SuperNovaV3Engine:
                             self.news_buckets[_b] += 1
                 buckets_html = (
                     " ".join(
-                        f"<span style='color:#CBD5E1'>{b}:</span><b style='color:#00F5FF'>{v}</b>"
+                        f"<span style='color:#CBD5E1'>{b}:</span><b style='color:#38BDF8'>{v}</b>"
                         for b, v in self.news_buckets.items() if v
                     )
                     or "<span style='color:#94A3B8'>no sector hit</span>"
@@ -1858,18 +1904,18 @@ class SuperNovaV3Engine:
                     f"<table width='100%' style='border:none;font-size:11px;'>"
                     f"<tr>"
                     f"<td width='50%' valign='top' style='border-right:1px solid rgba(255,255,255,0.14);padding-right:10px;line-height:1.55;'>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 1-7D US NG:</span> "
+                    f"  <span style='color:#38BDF8;font-weight:700;'>☁️ 1-7D US NG:</span> "
                     f"  <span style='color:{w1_col};font-weight:700;'>{w1_impact}</span><br>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>☁️ 8-14D MOVER:</span> "
+                    f"  <span style='color:#38BDF8;font-weight:700;'>☁️ 8-14D MOVER:</span> "
                     f"  <span style='color:{w4_col};font-weight:700;'>{w4_impact}</span><br>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>🛰️ NOAA CDO OBS:</span> "
+                    f"  <span style='color:#38BDF8;font-weight:700;'>🛰️ NOAA LIVE OBS:</span> "
                     f"  <span style='color:{noaa_obs_col};font-weight:700;'>{noaa_obs_txt}</span><br>"
                     f"  <span style='color:#CBD5E1;font-size:10px;'>SECTOR HITS » </span>{buckets_html}<br><br>"
-                    f"  <span style='color:#FFE600;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
+                    f"  <span style='color:#F59E0B;font-weight:700;'>🛢️ EIA OFFICIAL API DATA</span><br>"
                     f"  {eia_html}"
                     f"</td>"
                     f"<td width='50%' valign='top' style='padding-left:10px;'>"
-                    f"  <span style='color:#00F5FF;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
+                    f"  <span style='color:#38BDF8;font-weight:700;'>📰 GLOBAL ENERGY LIVE FEEDS</span><br>"
                     f"  <div style='line-height:1.55;margin-top:4px;'>{news_list_html}</div>"
                     f"</td>"
                     f"</tr></table>"
@@ -1938,7 +1984,7 @@ class SuperNovaV3Engine:
                     if sym:
                         self.symbol_by_token[tok] = sym
             if final_list:
-                self._emit_sys("READY", "#00F5FF")
+                self._emit_sys("READY", "#38BDF8")
         except Exception:
             log_sn_error("Fetch Contracts Background")
 
@@ -1994,11 +2040,11 @@ class SuperNovaV3Engine:
                     if len(valid_closes) >= 5:
                         diff = valid_closes[-1] - valid_closes[-5]
                         if diff >= 0.010:
-                            c = "#00FF88"
+                            c = "#22C55E"
                         elif diff <= -0.010:
-                            c = "#FF3B5C"
+                            c = "#EF4444"
                         else:
-                            c = "#FFE600"
+                            c = "#F59E0B"
                         with self.ui_lock:
                             self.ui_global_txt = f"${valid_closes[-1]:.3f}"
                             self.ui_global_col = c
@@ -2007,7 +2053,7 @@ class SuperNovaV3Engine:
                     elif last_ok and time.time() - last_ok > 30:
                         with self.ui_lock:
                             self.ui_global_txt = "NO DATA"
-                            self.ui_global_col = "#FF3B5C"
+                            self.ui_global_col = "#EF4444"
             except Exception:
                 log_sn_error("Sector Trend Fetch")
             time.sleep(3)
@@ -2223,13 +2269,13 @@ class SuperNovaV3Engine:
 
             if c_zone and c_atr and c_mom:
                 if c_vwap_b and self.pcr_val >= 1.0 and is_rising and not self.trap_detected:
-                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#00FF88"
+                    raw_sig, raw_col = f"BUY ({self.active_zone})", "#22C55E"
                 elif c_vwap_s and self.pcr_val <= 1.0 and is_falling and not self.trap_detected:
-                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#FF3B5C"
+                    raw_sig, raw_col = f"SELL ({self.active_zone})", "#EF4444"
             elif c_atr and c_vwap_b and self.pcr_val > 1.2 and self.vwap_zscore > 0.8 and is_rising:
-                raw_sig, raw_col = "MOMENTUM BUY", "#00FF88"
+                raw_sig, raw_col = "MOMENTUM BUY", "#22C55E"
             elif c_atr and c_vwap_s and self.pcr_val < 0.8 and self.vwap_zscore < -0.8 and is_falling:
-                raw_sig, raw_col = "MOMENTUM SELL", "#FF3B5C"
+                raw_sig, raw_col = "MOMENTUM SELL", "#EF4444"
 
             side = 1 if ltp > self.vwap else -1
             conf = 50.0
@@ -2268,7 +2314,7 @@ class SuperNovaV3Engine:
                 else:
                     self.signal_reason = f"conf {self.confidence}% | CVD{'+/−' if cvd_recent != 0 else '0'} | {self.oi_interpretation}"
                 if not actionable:
-                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#FFE600"
+                    raw_sig, raw_col = f"WAIT · {self.signal_reason}", "#F59E0B"
 
             if raw_sig != "TRACKING TREND" and raw_sig != self.last_logged_sig:
                 self.last_logged_sig = raw_sig
@@ -2331,9 +2377,9 @@ class SuperNovaV3Engine:
             if self.trap_detected:
                 trend_t, t_col = "[TRAP AVOIDED]", "#FF4D79"
             elif bull_prob > 60 and self.pcr_val >= 1.0:
-                trend_t, t_col = "[BULLISH BIAS]", "#00FF88"
+                trend_t, t_col = "[BULLISH BIAS]", "#22C55E"
             elif bear_prob > 60 and self.pcr_val <= 1.0:
-                trend_t, t_col = "[BEARISH BIAS]", "#FF3B5C"
+                trend_t, t_col = "[BEARISH BIAS]", "#EF4444"
             else:
                 trend_t, t_col = "[RANGE BOUND]", "#FFFFFF"
 
@@ -2450,10 +2496,20 @@ class SharedAngelHub:
                 msg = f"Missing credentials: {', '.join(missing)}"
                 self.v19.write_log(msg)
                 if which == "sn":
-                    self.sn._emit_sys(f"MISSING {missing[0]}", "#FF3B5C")
+                    self.sn._emit_sys(f"MISSING {missing[0]}", "#EF4444")
                 return
 
-            if which == "v19":
+            if which == "both":
+                if (self.v19.system_live or self.v19.is_connecting) and (
+                    self.sn.system_live or self.sn.is_connecting
+                ):
+                    return
+                self.want_v19 = True
+                self.want_sn = True
+                self.v19.is_connecting = True
+                self.sn.is_connecting = True
+                self.sn._emit_sys("CONNECTING...", "#F59E0B")
+            elif which == "v19":
                 if self.v19.system_live or self.v19.is_connecting:
                     return
                 self.want_v19 = True
@@ -2463,7 +2519,7 @@ class SharedAngelHub:
                     return
                 self.want_sn = True
                 self.sn.is_connecting = True
-                self.sn._emit_sys("CONNECTING...", "#FF9E00")
+                self.sn._emit_sys("CONNECTING...", "#F59E0B")
 
             if self.running and self.smart_api and self.jwt_token and self.token == clean_token:
                 gen = self.session_gen
@@ -2548,7 +2604,7 @@ class SharedAngelHub:
                 self.v19.is_connecting = True
             if self.want_sn:
                 self.sn.is_connecting = True
-                self.sn._emit_sys("HARD RESET...", "#FF3B5C")
+                self.sn._emit_sys("HARD RESET...", "#EF4444")
 
         self.v19.write_log(f"Resetting Shared Angel One Feed ({self.symbol})...")
         self._close_ws_async(sws_ref)
@@ -2580,7 +2636,7 @@ class SharedAngelHub:
                 err_msg = data.get("message", "Login Failed") if isinstance(data, dict) else "Login Failed"
                 self.v19.write_log(f"Login Failed: {err_msg}")
                 if self.want_sn:
-                    self.sn._emit_sys("AUTH FAILED", "#FF3B5C")
+                    self.sn._emit_sys("AUTH FAILED", "#EF4444")
                 with self.lock:
                     if not abort():
                         self.is_connecting = False
@@ -2646,7 +2702,7 @@ class SharedAngelHub:
             if not abort():
                 self.v19.write_log(f"Shared Init Error: {e}")
                 if self.want_sn:
-                    self.sn._emit_sys("INIT ERROR", "#FF3B5C")
+                    self.sn._emit_sys("INIT ERROR", "#EF4444")
                 with self.lock:
                     self.is_connecting = False
                     self.running = False
@@ -2810,7 +2866,7 @@ with st.sidebar:
     in_client_code = st.text_input("Client Code", value=get_secret("CLIENT_CODE"))
     in_password = st.text_input("MPIN / Password (PASSWORD or PWD)", value=get_password_secret(), type="password")
     in_totp = st.text_input("TOTP Secret", value=get_secret("TOTP_SECRET"), type="password")
-    in_eia_key = st.text_input("EIA API Key", value=get_secret("EIA_API_KEY"), type="password")
+    in_eia_key = st.text_input("EIA API Key", value=get_eia_secret(), type="password")
     in_noaa_key = st.text_input("NOAA API Token", value=get_noaa_secret(), type="password")
     voice_enabled = st.toggle("V19 Browser Voice Alerts", value=True)
 
@@ -2818,7 +2874,7 @@ eff_api_key = in_api_key.strip() or get_secret("API_KEY")
 eff_client_code = in_client_code.strip() or get_secret("CLIENT_CODE")
 eff_password = in_password.strip() or get_password_secret()
 eff_totp = in_totp.strip() or get_secret("TOTP_SECRET")
-eff_eia_key = in_eia_key.strip() or get_secret("EIA_API_KEY")
+eff_eia_key = in_eia_key.strip() or get_eia_secret()
 eff_noaa_key = in_noaa_key.strip() or get_noaa_secret()
 sn_engine.set_eia_key(eff_eia_key)
 sn_engine.set_noaa_key(eff_noaa_key)
@@ -2828,7 +2884,7 @@ if "last_played_seq" not in st.session_state:
 
 
 # =========================================================
-# 7. STATIC MASTER CONTROLS (OUTSIDE 1s REFRESH — ZERO MISS)
+# 7. INSTITUTIONAL HEADER & SINGLE START/STOP CONTROL BAR
 # =========================================================
 snap_now = v19_engine.get_snapshot()
 sn_now = sn_engine.get_snapshot()
@@ -2853,7 +2909,28 @@ for exp, tok, sym in sn_now["contracts"]:
 
 contract_labels = list(contract_map.keys()) if contract_map else ["Fetching MCX Contracts..."]
 
-c_sel, c_v19, c_sn, c_stop, c_rst = st.columns([2.7, 1.0, 1.0, 1.0, 0.85], gap="small")
+if any_live:
+    hdr_badge = "<span class='it-live-badge' style='color:#22C55E;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.45);'>● LIVE</span>"
+elif any_conn:
+    hdr_badge = "<span class='it-live-badge' style='color:#F59E0B;background:rgba(245,158,11,0.14);border:1px solid rgba(245,158,11,0.45);'>● CONNECTING</span>"
+else:
+    hdr_badge = "<span class='it-live-badge' style='color:#94A3B8;background:#121A24;border:1px solid #2A384C;'>● STANDBY</span>"
+
+c_brand, c_sel, c_toggle = st.columns([2.3, 2.2, 1.15], gap="small")
+
+with c_brand:
+    st.markdown(
+        f"""
+        <div class="it-brand-wrap">
+            <div class="it-brand-row">
+                <span class="it-brand-title">NG DUAL COCKPIT v3.0</span>
+                {hdr_badge}
+            </div>
+            <div class="it-brand-sub">MCX NATURAL GAS · DUAL-ENGINE TERMINAL · LOT {NG_LOT_SIZE}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 with c_sel:
     sel_label = st.selectbox(
@@ -2865,83 +2942,48 @@ with c_sel:
     )
 
 
-def _cb_start_v19():
-    lbl = st.session_state.get("master_contract", sel_label)
-    if lbl in contract_map:
-        tok, sym = contract_map[lbl]
-        angel_hub.start_engine(
-            "v19", tok, sym, lbl, eff_api_key, eff_client_code, eff_password, eff_totp
+def _cb_toggle_engine():
+    if any_live or any_conn:
+        angel_hub.stop_all()
+    else:
+        lbl = st.session_state.get("master_contract", sel_label)
+        if lbl in contract_map:
+            tok, sym = contract_map[lbl]
+            angel_hub.start_engine(
+                "both", tok, sym, lbl, eff_api_key, eff_client_code, eff_password, eff_totp
+            )
+
+
+with c_toggle:
+    if any_live or any_conn:
+        st.button(
+            "■ STOP",
+            key="btn_master_toggle",
+            use_container_width=True,
+            type="secondary",
+            on_click=_cb_toggle_engine,
         )
-
-
-def _cb_start_sn():
-    lbl = st.session_state.get("master_contract", sel_label)
-    if lbl in contract_map:
-        tok, sym = contract_map[lbl]
-        angel_hub.start_engine(
-            "sn", tok, sym, lbl, eff_api_key, eff_client_code, eff_password, eff_totp
+    else:
+        st.button(
+            "▶ START ENGINE",
+            key="btn_master_toggle",
+            disabled=(not has_contracts),
+            use_container_width=True,
+            type="primary",
+            on_click=_cb_toggle_engine,
         )
-
-
-def _cb_stop_all():
-    angel_hub.stop_all()
-
-
-def _cb_reset_feed():
-    angel_hub.reconnect()
-
-
-with c_v19:
-    v19_lbl = "● V19 ON" if snap_now["system_live"] else ("CONN..." if snap_now["is_connecting"] else "▶ START V19")
-    st.button(
-        v19_lbl,
-        key="btn_start_v19",
-        disabled=(not has_contracts or snap_now["system_live"] or snap_now["is_connecting"]),
-        use_container_width=True,
-        type="primary",
-        on_click=_cb_start_v19,
-    )
-
-with c_sn:
-    sn_lbl = "● SN v3 ON" if sn_now["system_live"] else ("CONN..." if sn_now["is_connecting"] else "▶ START SN v3")
-    st.button(
-        sn_lbl,
-        key="btn_start_sn",
-        disabled=(not has_contracts or sn_now["system_live"] or sn_now["is_connecting"]),
-        use_container_width=True,
-        type="primary",
-        on_click=_cb_start_sn,
-    )
-
-with c_stop:
-    st.button(
-        "■ STOP ALL",
-        key="btn_stop_all",
-        disabled=(not any_live and not any_conn),
-        use_container_width=True,
-        type="secondary",
-        on_click=_cb_stop_all,
-    )
-
-with c_rst:
-    st.button(
-        "⟳ RESET",
-        key="btn_reset_feed",
-        disabled=(not any_live),
-        use_container_width=True,
-        type="secondary",
-        on_click=_cb_reset_feed,
-    )
 
 
 # =========================================================
-# 8. SINGLE-FRAME VISIONOS LIVE COCKPIT (1s AUTO-REFRESH)
+# 8. UNIFIED INSTITUTIONAL LIVE COCKPIT (1s AUTO-REFRESH)
 # =========================================================
 def compute_confluence(v19_snap: dict, sn_snap: dict, d: dict):
-    """Purely visual confluence badge combining both untouched engines."""
+    """Purely visual confluence banner synced to crisp Bull Green / Bear Red / Neutral theme."""
     v19_sig = str(v19_snap.get("raw_sig", ""))
     sn_sig = str(d.get("raw_sig", "")) if (d and not d.get("is_initializing")) else ""
     sn_trend = str(d.get("futures_trend", "")) if (d and not d.get("is_initializing")) else ""
+    conf_val = int(d.get("conf", 0)) if (d and not d.get("is_initializing")) else 0
+    conf_suffix = f" (CONFIDENCE: {conf_val}%)" if conf_val > 0 else ""
 
     v19_dir = "BUY" if "BUY" in v19_sig else ("SELL" if "SELL" in v19_sig else "NONE")
     if "WAIT" not in sn_sig and "BUY" in sn_sig:
@@ -2956,20 +2998,20 @@ def compute_confluence(v19_snap: dict, sn_snap: dict, d: dict):
         sn_dir = "NONE"
 
     if v19_dir == "BUY" and sn_dir == "BUY":
-        return "🔥 STRONG BUY CONFLUENCE · 2/2 ALIGNED", "#00FF88", "rgba(52, 232, 108, 0.14)", "rgba(52, 232, 108, 0.65)"
+        return f"★ STRONG BUY CONFLUENCE · BOTH ENGINES ALIGNED{conf_suffix}", "#22C55E", "rgba(34, 197, 94, 0.12)", "rgba(34, 197, 94, 0.48)"
     if v19_dir == "SELL" and sn_dir == "SELL":
-        return "🔥 STRONG SELL CONFLUENCE · 2/2 ALIGNED", "#FF3B5C", "rgba(255, 85, 74, 0.14)", "rgba(255, 85, 74, 0.65)"
+        return f"★ STRONG SELL CONFLUENCE · BOTH ENGINES ALIGNED{conf_suffix}", "#EF4444", "rgba(239, 68, 68, 0.12)", "rgba(239, 68, 68, 0.48)"
     if (v19_dir == "BUY" and sn_dir == "SELL") or (v19_dir == "SELL" and sn_dir == "BUY"):
-        return "⚠️ MIXED SIGNALS · ENGINES CONFLICT", "#FFE600", "rgba(255, 216, 77, 0.12)", "rgba(255, 216, 77, 0.55)"
+        return f"▲ MIXED SIGNALS · ENGINES CONFLICT{conf_suffix}", "#F59E0B", "rgba(245, 158, 11, 0.12)", "rgba(245, 158, 11, 0.45)"
     if v19_dir == "BUY":
-        return "⚡ V19 BUY ACTIVE · SN v3 WAITING", "#00F5FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
+        return f"▲ V19 BUY ACTIVE · SN v3 WAITING{conf_suffix}", "#22C55E", "rgba(34, 197, 94, 0.10)", "rgba(34, 197, 94, 0.36)"
     if v19_dir == "SELL":
-        return "⚡ V19 SELL ACTIVE · SN v3 WAITING", "#FF9E00", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
+        return f"▼ V19 SELL ACTIVE · SN v3 WAITING{conf_suffix}", "#EF4444", "rgba(239, 68, 68, 0.10)", "rgba(239, 68, 68, 0.36)"
     if sn_dir == "BUY":
-        return "⚡ SN v3 LONG ACTIVE · V19 WAITING", "#00F5FF", "rgba(100, 232, 255, 0.12)", "rgba(100, 232, 255, 0.50)"
+        return f"▲ SN v3 LONG ACTIVE · V19 WAITING{conf_suffix}", "#22C55E", "rgba(34, 197, 94, 0.10)", "rgba(34, 197, 94, 0.36)"
     if sn_dir == "SELL":
-        return "⚡ SN v3 SHORT ACTIVE · V19 WAITING", "#FF9E00", "rgba(255, 167, 38, 0.12)", "rgba(255, 167, 38, 0.50)"
-    return "⚖️ TRACKING TREND · WAIT FOR CLEAR SETUP", "#CBD5E1", "rgba(255, 255, 255, 0.05)", "rgba(255, 255, 255, 0.16)"
+        return f"▼ SN v3 SHORT ACTIVE · V19 WAITING{conf_suffix}", "#EF4444", "rgba(239, 68, 68, 0.10)", "rgba(239, 68, 68, 0.36)"
+    return f"● TRACKING TREND · WAIT FOR CLEAR SETUP{conf_suffix}", "#CBD5E1", "#090D13", "#1E293B"
 
 
 @st.fragment(run_every=1.0)
@@ -2989,184 +3031,229 @@ def render_single_frame_cockpit():
         st.session_state["ctrl_state"] = live_ctrl_state
         st.rerun()
 
-    # Common top market values (prefer live tick from whichever engine is active)
+    # Core Market Metrics
     ltp_val = d["ltp"] if (d and d.get("ltp", 0) > 0) else snap["ltp"]
     vwap_val = d["vwap"] if (d and not d.get("is_initializing") and d.get("vwap", 0) > 0) else snap["vwap"]
-    z_str = f" ({d['zscore']:+.1f}σ)" if (d and not d.get("is_initializing")) else ""
+    z_sub = f"{d['zscore']:+.1f}σ vs VWAP" if (d and not d.get("is_initializing")) else "Intraday Avg"
     ltp_txt = f"{ltp_val:.1f}" if ltp_val > 0 else "--"
-    vwap_txt = f"{vwap_val:.1f}{z_str}" if vwap_val > 0 else "--"
+    vwap_txt = f"{vwap_val:.1f}" if vwap_val > 0 else "--"
+
+    if ltp_val > 0 and vwap_val > 0:
+        ltp_col = "#22C55E" if ltp_val >= vwap_val else "#EF4444"
+        ltp_sub = f"{ltp_val - vwap_val:+.1f} pts vs VWAP"
+    else:
+        ltp_col = "#F1F5F9"
+        ltp_sub = "Waiting ticks"
+
     gl_txt = sn["global_txt"].replace("GL: ", "")
     basis_val = d.get("basis") if (d and not d.get("is_initializing")) else None
     basis_txt = "--" if basis_val is None else f"{basis_val:+.1f}%"
-    basis_col = "#00FF88" if (basis_val is not None and basis_val >= 0) else ("#FF3B5C" if basis_val is not None else "#CBD5E1")
+    basis_col = "#22C55E" if (basis_val is not None and basis_val >= 0) else ("#EF4444" if basis_val is not None else "#CBD5E1")
 
-    active_symbol = (
-        sn["trade_symbol"] if (sn["system_live"] and sn["trade_symbol"])
-        else (snap["ng_symbol"] if (snap["system_live"] and snap["ng_token"]) else sel_label.split(" · ")[0])
-    )
-    v19_dot = "🟢 V19" if snap["system_live"] else ("🟡 V19" if snap["is_connecting"] else "⚪ V19")
-    sn_dot = "🟢 SN v3" if sn["system_live"] else ("🟡 SN v3" if sn["is_connecting"] else "⚪ SN v3")
-
-    # LAYER 1 (TOP): COMPACT SINGLE-FRAME DUAL-ENGINE HERO CARD
-    conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
-
-    # V19 side data
-    v19_flow_col = "#00FF88" if snap["pcr_val"] >= 1.0 else "#FF2E4D"
+    # V19 Flow Data (Solid Bull Green / Bear Red sync)
+    v19_pcr = float(snap["pcr_val"])
+    v19_is_bull = v19_pcr >= 1.0
+    v19_flow_col = "#22C55E" if v19_is_bull else "#EF4444"
     v19_flow_pct = int(round(snap["pcr_bar_val"] * 100))
-    v19_flow_grad = (
-        "#00FF88;box-shadow:0 0 14px rgba(0,255,136,0.90)"
-        if snap["pcr_val"] >= 1.0
-        else "#FF2E4D;box-shadow:0 0 14px rgba(255,46,77,0.90)"
-    )
+    v19_flow_dir_lbl = "BULL" if v19_is_bull else "BEAR"
 
-    def _pill(ok: bool, label: str, active_col: str = "#00FF88") -> str:
+    def _pill(ok: bool, label: str) -> str:
         if ok:
-            return f"<span class='vg-chk-pill' style='color:{active_col};border-color:{active_col};background:rgba(0,255,136,0.16);box-shadow:0 0 10px {active_col}55;text-shadow:0 0 6px {active_col};'>✓ {label}</span>"
-        return f"<span class='vg-chk-pill' style='color:#CBD5E1;background:rgba(255,255,255,0.06);'>{label}</span>"
+            return (
+                f"<span class='it-chk-pill' style='color:#22C55E;border-color:rgba(34,197,94,0.45);"
+                f"background:rgba(34,197,94,0.12);'>✓ {label}</span>"
+            )
+        return f"<span class='it-chk-pill' style='color:#94A3B8;background:#090D13;'>{label}</span>"
 
     v19_pills_html = (
         _pill(snap["cond_vwap_ok"], "VWAP")
-        + _pill(snap["cond_mom"], "3M")
+        + _pill(snap["cond_mom"], "3M MOM")
         + _pill(snap["cond_zone"], f"ZONE {snap['active_zone']}" if snap["active_zone"] else "ZONE")
-        + _pill(snap["cond_pre_atr"], "0.5A", "#00F5FF")
+        + _pill(snap["cond_pre_atr"], "0.5A")
         + _pill(snap["cond_atr"], "1.5A")
     )
     if snap["early_warning_active"]:
-        v19_warn_html = f"<div class='vg-warn-strip' style='color:#FFE600;background:rgba(255,230,0,0.15);border:1px solid #FFE600;box-shadow:0 0 12px rgba(255,230,0,0.35);text-shadow:0 0 8px rgba(255,230,0,0.65);'>⚠️ {snap['warning_dir']}</div>"
+        v19_warn_html = (
+            f"<span class='it-warn-chip' style='color:#F59E0B;background:rgba(245,158,11,0.12);"
+            f"border:1px solid rgba(245,158,11,0.42);'>▲ {html_lib.escape(str(snap['warning_dir']))}</span>"
+        )
     else:
-        v19_warn_html = "<div class='vg-warn-strip' style='color:#CBD5E1;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.14);'>NO EARLY WARNING</div>"
+        v19_warn_html = (
+            "<span class='it-warn-chip' style='color:#94A3B8;background:#090D13;"
+            "border:1px solid #1E293B;'>NO EARLY WARNING</span>"
+        )
 
-    # SuperNova v3 side data (with Option 3: Live OI Change % + Bull/Bear Flow %)
+    # SuperNova v3 Data (Bull/Bear Synced)
     sn_trend_txt, sn_trend_col = "STANDBY", "#CBD5E1"
     sn_radar_txt, sn_radar_col = sn["sys_msg"], sn["sys_col"]
-    sn_conf_val, sn_conf_col = 0, "#CBD5E1"
-    sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#00F5FF"
-    sn_flow_txt, sn_flow_col = "1.00 · 50% NEUT", "#E2E8F0"
-    sn_pnl_txt, sn_pnl_col = "₹0", "#FFFFFF"
-    sn_insight, sn_insight_col = "⚖️ Market Choppy, wait for clear trend.", "#CBD5E1"
+    sn_conf_val = 0
+    sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#94A3B8"
+    sn_flow_txt, sn_flow_col = "1.00 (50% NEUT)", "#CBD5E1"
+    sn_flow_bar_pct, sn_flow_bar_col = 50, "#64748B"
+    sn_pnl_txt, sn_pnl_col, sn_sl_sub = "₹0", "#F1F5F9", "No active pos"
+    sn_insight, sn_insight_col = "Market choppy — wait for clear trend alignment.", "#CBD5E1"
 
     if d:
         if d.get("is_initializing"):
-            sn_trend_txt, sn_trend_col = "WARMUP...", "#FFE600"
+            sn_trend_txt, sn_trend_col = "WARMUP...", "#F59E0B"
         else:
             sn_radar_txt, sn_radar_col = d["raw_sig"], d["raw_col"]
             sn_conf_val = int(d.get("conf", 0))
-            sn_conf_col = "#00FF88" if sn_conf_val >= 60 else ("#FFE600" if sn_conf_val >= 45 else "#FF3B5C")
 
-            # Live OI Change %
-            oi_lbl = str(d.get("oi_interp", "NEUTRAL"))
+            # OI Flow %
+            oi_lbl = str(d.get("oi_interp", "NEUTRAL")).replace("🚀", "").replace("📈", "").replace("🚨", "").replace("📉", "").strip()
             live_oi_val = d.get("live_oi", 0) or 0
             oi_pct = float(d.get("oi_change_pct", 0.0) or 0.0)
-            if live_oi_val > 0:
-                sn_oi_txt = f"{oi_lbl} ({oi_pct:+.2f}%)"
-            else:
-                sn_oi_txt = f"{oi_lbl} (--%)"
+            sn_oi_txt = f"{oi_lbl} ({oi_pct:+.2f}%)" if live_oi_val > 0 else f"{oi_lbl} (--%)"
             if "LONG BUILD" in oi_lbl or "SH COVER" in oi_lbl:
-                sn_oi_col = "#00FF88"
+                sn_oi_col = "#22C55E"
             elif "SH BUILD" in oi_lbl or "LONG UNW" in oi_lbl:
-                sn_oi_col = "#FF3B5C"
+                sn_oi_col = "#EF4444"
             else:
-                sn_oi_col = "#00F5FF"
+                sn_oi_col = "#CBD5E1"
 
-            # Bull / Bear Flow %
+            # Flow Bias % (synced Bull Green / Bear Red)
             sn_pcr = float(d.get("pcr", 1.0) or 1.0)
             bull_p = int(d.get("bull_prob", 50))
             bear_p = int(d.get("bear_prob", 50))
-            if bull_p > bear_p:
-                sn_flow_txt = f"{sn_pcr:.2f} · {bull_p}% BULL"
-                sn_flow_col = "#00FF88" if bull_p >= 60 else "#00F5FF"
-            elif bear_p > bull_p:
-                sn_flow_txt = f"{sn_pcr:.2f} · {bear_p}% BEAR"
-                sn_flow_col = "#FF3B5C" if bear_p >= 60 else "#FF9E00"
+            if bull_p >= bear_p:
+                sn_flow_txt = f"{sn_pcr:.2f} ({bull_p}% BULL)"
+                sn_flow_col = "#22C55E"
+                sn_flow_bar_pct = bull_p
+                sn_flow_bar_col = "#22C55E"
             else:
-                sn_flow_txt = f"{sn_pcr:.2f} · 50% NEUT"
-                sn_flow_col = "#E2E8F0"
+                sn_flow_txt = f"{sn_pcr:.2f} ({bear_p}% BEAR)"
+                sn_flow_col = "#EF4444"
+                sn_flow_bar_pct = bear_p
+                sn_flow_bar_col = "#EF4444"
 
-            if d["pos"] != 0:
-                sn_pnl_txt = f"{d['pnl']:+,.0f} · SL {d['sl']:.1f}"
+            # Virtual PnL + SL
+            sn_pnl_txt = f"{d['pnl']:+,.0f}" if d["pnl"] != 0 else "₹0"
+            if d["pnl"] > 0:
+                sn_pnl_txt = f"+₹{d['pnl']:,.0f}"
+                sn_pnl_col = "#22C55E"
+            elif d["pnl"] < 0:
+                sn_pnl_txt = f"-₹{abs(d['pnl']):,.0f}"
+                sn_pnl_col = "#EF4444"
             else:
-                sn_pnl_txt = f"₹{d['pnl']:,.0f}"
-            sn_pnl_col = "#FFFFFF" if d["pnl"] == 0 else ("#00FF88" if d["pnl"] > 0 else "#FF3B5C")
+                sn_pnl_txt = "₹0"
+                sn_pnl_col = "#F1F5F9"
+            sn_sl_sub = f"SL: {d['sl']:.1f} · {'TSL ON' if d.get('tsl') else 'ACTIVE'}" if d["pos"] != 0 else f"Conf: {sn_conf_val}%"
 
             if d["futures_trend"] == "LONG BIAS":
-                sn_trend_txt, sn_trend_col = "GO LONG 🚀", "#00FF88"
+                sn_trend_txt, sn_trend_col = "GO LONG ↑", "#22C55E"
                 sn_insight, sn_insight_col = (
-                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9E00")
+                    ("Momentum diverging — prepare to trail SL.", "#F59E0B")
                     if "EARLY" in d["delta_flip"]
-                    else ("✅ Strong Buyers in control. Hold Dips.", "#00FF88")
+                    else ("Strong buyers in control — hold dips.", "#22C55E")
                 )
             elif d["futures_trend"] == "SHORT BIAS":
-                sn_trend_txt, sn_trend_col = "GO SHORT 🚨", "#FF3B5C"
+                sn_trend_txt, sn_trend_col = "GO SHORT ↓", "#EF4444"
                 sn_insight, sn_insight_col = (
-                    ("⚠️ Alert: Momentum Diverging. Prepare to trail SL.", "#FF9E00")
+                    ("Momentum diverging — prepare to trail SL.", "#F59E0B")
                     if "EARLY" in d["delta_flip"]
-                    else ("🚨 Heavy Sellers pushing down. Sell Rises.", "#FF3B5C")
+                    else ("Heavy sellers pushing down — sell rises.", "#EF4444")
                 )
             else:
-                sn_trend_txt, sn_trend_col = "HOLD / WAIT", "#FFFFFF"
+                sn_trend_txt, sn_trend_col = "HOLD / WAIT", "#F1F5F9"
                 if "EARLY" in d["delta_flip"]:
-                    sn_insight, sn_insight_col = "⚡ Smart Flow Reversing! Get ready.", "#FF9E00"
+                    sn_insight, sn_insight_col = "Smart flow reversing — stay alert.", "#F59E0B"
                 elif d["squeeze"]:
-                    sn_insight, sn_insight_col = "⚠️ Squeeze Alert! Big move preparing.", "#FF9E00"
+                    sn_insight, sn_insight_col = "Volatility squeeze active — big move preparing.", "#F59E0B"
 
             if d["trap"]:
-                sn_insight, sn_insight_col = "⚠️ FAKE ORDER BOOK! TRAP AVOIDED.", "#FF4D79"
+                sn_insight, sn_insight_col = "Fake order book detected — trap avoided.", "#EF4444"
     elif sn["system_live"]:
-        sn_trend_txt, sn_trend_col = "WAITING TICKS", "#00F5FF"
+        sn_trend_txt, sn_trend_col = "WAITING TICKS", "#94A3B8"
 
+    # Master Confluence Banner
+    conf_txt, conf_col, conf_bg, conf_bdr = compute_confluence(snap, sn, d)
+
+    # =========================================================
+    # UNIFIED HERO CARD (ALL CRITICAL INFO IN ONE CLEAN BOX)
+    # =========================================================
     st.markdown(
         f"""
-        <div class="vg-hero-card">
-            <div class="vg-conf-banner" style="color:{conf_col};background:{conf_bg};border-color:{conf_bdr};">
-                <span>{conf_txt}</span>
-                <span style="font-size:9px;opacity:0.9;">●</span>
+        <div class="it-card">
+            <div class="it-conf-banner" style="color:{conf_col};background:{conf_bg};border-color:{conf_bdr};">
+                <span>{html_lib.escape(conf_txt)}</span>
+                <span style="font-size:11px;font-family:'JetBrains Mono',monospace;opacity:0.9;">2-ENGINE SYNC</span>
             </div>
-            <div class="vg-dual-grid">
-                <div class="vg-eng-col">
-                    <div class="vg-eng-head">
-                        <span>▣ V19 ENGINE</span>
-                        <span style="color:#00F5FF;">ATR 0.8</span>
-                    </div>
-                    <div class="vg-eng-signal" style="color:{snap['raw_col']};">
-                        {html_lib.escape(str(snap['raw_sig']))}
-                    </div>
-                    <div class="vg-flow-box">
-                        <div class="vg-flow-top">
-                            <span style="color:#94A3B8;">V19 FLOW</span>
-                            <span style="color:{v19_flow_col};">{snap['pcr_val']:.2f} ({v19_flow_pct}%)</span>
-                        </div>
-                        <div class="vg-flow-track">
-                            <div class="vg-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_grad};"></div>
-                        </div>
-                    </div>
-                    <div class="vg-pill-wrap">{v19_pills_html}</div>
-                    {v19_warn_html}
+
+            <div class="it-metrics-grid">
+                <div class="it-metric-cell">
+                    <div class="it-m-lbl">LTP</div>
+                    <div class="it-m-val" style="color:{ltp_col};">{ltp_txt}</div>
+                    <div class="it-m-sub" style="color:{ltp_col};">{html_lib.escape(ltp_sub)}</div>
                 </div>
-                <div class="vg-eng-col vg-eng-col-right">
-                    <div class="vg-eng-head">
-                        <span>⚛ SUPERNOVA v3</span>
-                        <span style="color:{sn_radar_col};">{html_lib.escape(str(sn_radar_txt))[:22]}</span>
+                <div class="it-metric-cell">
+                    <div class="it-m-lbl">VWAP</div>
+                    <div class="it-m-val" style="color:#F1F5F9;">{vwap_txt}</div>
+                    <div class="it-m-sub">{html_lib.escape(z_sub)}</div>
+                </div>
+                <div class="it-metric-cell">
+                    <div class="it-m-lbl">BASIS</div>
+                    <div class="it-m-val" style="color:{basis_col};">{basis_txt}</div>
+                    <div class="it-m-sub">MCX vs Implied</div>
+                </div>
+                <div class="it-metric-cell">
+                    <div class="it-m-lbl">COMEX NG</div>
+                    <div class="it-m-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
+                    <div class="it-m-sub">Global Benchmark</div>
+                </div>
+                <div class="it-metric-cell">
+                    <div class="it-m-lbl">VIRTUAL PnL</div>
+                    <div class="it-m-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
+                    <div class="it-m-sub">{html_lib.escape(sn_sl_sub)}</div>
+                </div>
+            </div>
+
+            <div class="it-section-title">
+                <span>DUAL FLOW &amp; MARKET MOMENTUM</span>
+                <span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">ATR 0.8 · ZONE ±1.5</span>
+            </div>
+
+            <div class="it-flow-group">
+                <div>
+                    <div class="it-flow-row-hdr">
+                        <span style="color:#CBD5E1;">V19 FLOW</span>
+                        <span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{v19_pcr:.2f} ({v19_flow_pct}% {v19_flow_dir_lbl})</span>
                     </div>
-                    <div class="vg-eng-signal" style="color:{sn_trend_col};">
-                        {html_lib.escape(sn_trend_txt)}
+                    <div class="it-flow-track">
+                        <div class="it-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_col};"></div>
                     </div>
-                    <div class="vg-sn-grid">
-                        <div class="vg-sn-mini">
-                            <div class="vg-sn-mini-lbl">FLOW BIAS (%)</div>
-                            <div class="vg-sn-mini-val" style="color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</div>
-                        </div>
-                        <div class="vg-sn-mini">
-                            <div class="vg-sn-mini-lbl">OI FLOW (%)</div>
-                            <div class="vg-sn-mini-val" style="color:{sn_oi_col};">{html_lib.escape(sn_oi_txt)}</div>
-                        </div>
-                        <div class="vg-sn-mini">
-                            <div class="vg-sn-mini-lbl">CONFIDENCE</div>
-                            <div class="vg-sn-mini-val" style="color:{sn_conf_col};">{sn_conf_val}%</div>
-                        </div>
-                        <div class="vg-sn-mini" style="border-color:{sn_pnl_col if sn_pnl_col != '#FFFFFF' else 'rgba(255,255,255,0.12)'};">
-                            <div class="vg-sn-mini-lbl">VIRTUAL PnL</div>
-                            <div class="vg-sn-mini-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
-                        </div>
+                </div>
+                <div>
+                    <div class="it-flow-row-hdr">
+                        <span style="color:#CBD5E1;">FLOW BIAS</span>
+                        <span style="font-family:'JetBrains Mono',monospace;color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</span>
+                    </div>
+                    <div class="it-flow-track">
+                        <div class="it-flow-fill" style="width:{sn_flow_bar_pct}%;background:{sn_flow_bar_col};"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="it-pills-bar">
+                <div class="it-pill-wrap">{v19_pills_html}</div>
+                {v19_warn_html}
+            </div>
+
+            <div class="it-signal-strip">
+                <div class="it-sig-col">
+                    <div class="it-sig-main" style="color:{snap['raw_col']};">
+                        <span style="color:#94A3B8;font-size:13px;font-weight:700;">V19:</span> {html_lib.escape(str(snap['raw_sig']))}
+                    </div>
+                    <div class="it-sig-sub">
+                        OI FLOW: <span style="color:{sn_oi_col};font-weight:700;">{html_lib.escape(sn_oi_txt)}</span>
+                    </div>
+                </div>
+                <div class="it-sig-col it-sig-col-right">
+                    <div class="it-sig-main" style="color:{sn_trend_col};">
+                        <span style="color:#94A3B8;font-size:13px;font-weight:700;">SN v3:</span> {html_lib.escape(sn_trend_txt)}
+                    </div>
+                    <div class="it-sig-sub">
+                        RADAR: <span style="color:{sn_radar_col};font-weight:700;">{html_lib.escape(str(sn_radar_txt))}</span>
                     </div>
                 </div>
             </div>
@@ -3175,43 +3262,10 @@ def render_single_frame_cockpit():
         unsafe_allow_html=True,
     )
 
-    # LAYER 2 (BELOW HERO): SINGLE-ROW COMPACT MARKET BAR
-    st.markdown(
-        f"""
-        <div class="vg-market-bar">
-            <div class="vg-mkt-left">
-                <div class="vg-sym-title">🔥 {html_lib.escape(str(active_symbol))}</div>
-                <div class="vg-status-row">
-                    <span class="vg-mini-badge">{v19_dot}</span>
-                    <span class="vg-mini-badge">{sn_dot}</span>
-                    <span class="vg-mini-badge">LOT {NG_LOT_SIZE}</span>
-                </div>
-            </div>
-            <div class="vg-pill-strip">
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">LTP</div>
-                    <div class="vg-stat-val" style="color:#00F5FF;">{ltp_txt}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">VWAP</div>
-                    <div class="vg-stat-val" style="color:#FFE600;">{vwap_txt}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">COMEX GL</div>
-                    <div class="vg-stat-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
-                </div>
-                <div class="vg-stat-pill">
-                    <div class="vg-stat-lbl">BASIS</div>
-                    <div class="vg-stat-val" style="color:{basis_col};">{basis_txt}</div>
-                </div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
-    # LAYER 3: SINGLE CLEAN PILL TAB BAR
-    tab_depth, tab_pivots, tab_macro, tab_logs = st.tabs(["DEPTH", "PIVOTS", "MACRO", "LOGS"])
+    # =========================================================
+    # MINIMAL UNDERLINE TABS (ALL SECONDARY DETAILS ORGANIZED)
+    # =========================================================
+    tab_depth, tab_pivots, tab_macro, tab_logs = st.tabs(["DEPTH", "PIVOTS", "WEATHER & MACRO", "LOGS"])
 
     with tab_depth:
         if d and not d.get("is_initializing"):
@@ -3236,10 +3290,10 @@ def render_single_frame_cockpit():
                 aw = int(round((aq / max_q) * 100))
                 depth_rows += (
                     f"<tr>"
-                    f"<td style='color:#00FF88;text-align:left;'>{bq}</td>"
-                    f"<td style='color:#00FF88;text-align:right;background:linear-gradient(to left, rgba(0,255,136,0.32) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
-                    f"<td style='color:#FF3B5C;text-align:left;background:linear-gradient(to right, rgba(255,59,92,0.32) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
-                    f"<td style='color:#FF3B5C;text-align:right;'>{aq}</td>"
+                    f"<td style='color:#F1F5F9;text-align:left;'>{bq:,}</td>"
+                    f"<td style='color:#22C55E;text-align:right;background:linear-gradient(to left, rgba(34,197,94,0.28) {bw}%, transparent {bw}%);'>{bp:.1f}</td>"
+                    f"<td style='color:#EF4444;text-align:left;background:linear-gradient(to right, rgba(239,68,68,0.28) {aw}%, transparent {aw}%);'>{ap:.1f}</td>"
+                    f"<td style='color:#F1F5F9;text-align:right;'>{aq:,}</td>"
                     f"</tr>"
                 )
 
@@ -3247,42 +3301,42 @@ def render_single_frame_cockpit():
             va_txt = f"{d['vah']:.1f} / {d['val']:.1f}" if d["vah"] > 0 else "--"
             st.markdown(
                 f"""
-                <div class="vg-depth-layout">
-                    <div class="vg-glass-panel">
-                        <div class="vg-panel-hdr">
-                            <span>LIVE MARKET DEPTH (5-LVL)</span>
-                            <span style="color:#00F5FF;">SPREAD {spread:.1f}</span>
+                <div class="it-depth-layout">
+                    <div class="it-card">
+                        <div class="it-panel-hdr">
+                            <span>5-LEVEL MARKET DEPTH (MCX)</span>
+                            <span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">SPREAD: {spread:.1f}</span>
                         </div>
-                        <table class="vg-depth-tbl">
+                        <table class="it-depth-tbl">
                             <tr>
                                 <th style="text-align:left;">B.QTY</th>
-                                <th style="text-align:right;">BID</th>
-                                <th style="text-align:left;">ASK</th>
+                                <th style="text-align:right;color:#22C55E;">BID</th>
+                                <th style="text-align:left;color:#EF4444;">ASK</th>
                                 <th style="text-align:right;">S.QTY</th>
                             </tr>
                             {depth_rows}
                         </table>
-                        <div class="vg-depth-foot">
-                            <span style="color:#00FF88;">BID: {tot_b}</span>
-                            <span style="color:#FF3B5C;">ASK: {tot_a}</span>
-                            <span style="color:#E2E8F0;"><span style="color:#00FF88;">{b_pct}%</span> / <span style="color:#FF3B5C;">{a_pct}%</span></span>
+                        <div class="it-depth-foot">
+                            <span style="color:#22C55E;">TOTAL BID: {tot_b:,} ({b_pct}%)</span>
+                            <span style="color:#EF4444;">TOTAL ASK: {tot_a:,} ({a_pct}%)</span>
                         </div>
                     </div>
-                    <div class="vg-glass-panel" style="font-size:12.5px;line-height:1.65;display:flex;flex-direction:column;justify-content:space-between;">
+                    <div class="it-card" style="display:flex;flex-direction:column;justify-content:space-between;">
                         <div>
-                            <div class="vg-panel-hdr">
+                            <div class="it-panel-hdr">
                                 <span style="color:{d['t_col']};">{d['trend_t']}</span>
-                                <span style="color:#CBD5E1;">ATR {d.get('atr', 0.0):.2f}</span>
+                                <span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">ATR {d.get('atr', 0.0):.2f}</span>
                             </div>
-                            <div style="color:#F1F5F9;font-size:12px;">
-                                Res: <b>{base+5}</b> · Sup: <b>{base-5}</b><br>
-                                VA: <b>{va_txt}</b> · POC: <b>{d.get('poc_price', 0.0):.1f}</b><br>
-                                Delta: <b style="color:#00F5FF;">{html_lib.escape(str(d.get('delta_flip', '')))}</b>
+                            <div style="font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.85;color:#CBD5E1;">
+                                Resistance / Support: <b style="color:#F1F5F9;">{base+5} / {base-5}</b><br>
+                                Value Area (H/L): <b style="color:#F1F5F9;">{va_txt}</b><br>
+                                Point of Control: <b style="color:#F1F5F9;">{d.get('poc_price', 0.0):.1f}</b><br>
+                                Delta Status: <b style="color:#F1F5F9;">{html_lib.escape(str(d.get('delta_flip', '')))}</b>
                             </div>
                         </div>
-                        <div style="margin-top:8px;padding-top:6px;border-top:1px solid rgba(255,255,255,0.09);">
-                            <div style="color:{sn_insight_col};font-weight:700;">{sn_insight}</div>
-                            <div style="color:#CBD5E1;font-size:11px;margin-top:3px;">{html_lib.escape(str(d.get('reason', 'flat')))}</div>
+                        <div style="margin-top:12px;padding-top:10px;border-top:1px solid #1E293B;">
+                            <div style="color:{sn_insight_col};font-size:13.5px;font-weight:700;">{html_lib.escape(sn_insight)}</div>
+                            <div style="color:#94A3B8;font-family:'JetBrains Mono',monospace;font-size:11.5px;margin-top:4px;">{html_lib.escape(str(d.get('reason', 'flat')))}</div>
                         </div>
                     </div>
                 </div>
@@ -3291,12 +3345,12 @@ def render_single_frame_cockpit():
             )
         else:
             wait_msg = (
-                "🟢 SN v3 Connected — Waiting for live MCX market ticks (9:00 AM – 11:30 PM IST)..."
+                "Engine connected — waiting for live MCX market ticks (9:00 AM – 11:30 PM IST)..."
                 if sn["system_live"]
-                else "Upar contract select karke <b>▶ START SN v3</b> dabayein (Live Order Book &amp; Insight yahin aayega)."
+                else "Upar contract select karke <b>▶ START ENGINE</b> dabayein (Live 5-Level Order Book aur Insight yahin dikhega)."
             )
             st.markdown(
-                f"<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:18px;font-size:11.5px;'>{wait_msg}</div>",
+                f"<div class='it-card' style='text-align:center;color:#94A3B8;padding:24px;font-size:13.5px;'>{wait_msg}</div>",
                 unsafe_allow_html=True,
             )
 
@@ -3305,7 +3359,7 @@ def render_single_frame_cockpit():
         sn_lvls = sn["all_levels"]
         if not v19_lvls and sn_lvls.get("PIV", 0.0) <= 0:
             st.markdown(
-                "<div class='vg-glass-panel' style='text-align:center;color:#CBD5E1;padding:16px;font-size:11.5px;'>Upar <b>▶ START V19</b> ya <b>▶ START SN v3</b> dabane ke baad Matrix &amp; Pivot levels load honge.</div>",
+                "<div class='it-card' style='text-align:center;color:#94A3B8;padding:22px;font-size:13.5px;'>Upar <b>▶ START ENGINE</b> dabane ke baad V19 Auto-Matrix aur Daily Pivot levels load honge.</div>",
                 unsafe_allow_html=True,
             )
         else:
@@ -3315,22 +3369,22 @@ def render_single_frame_cockpit():
                     if ltp_val > 0:
                         diff = abs(ltp_val - val)
                         near = diff < snap["zone_buffer"]
-                        col = "#00F5FF" if near else "#E2E8F0"
-                        bdr = "border-color:#00F5FF;background:rgba(100,232,255,0.12);" if near else ""
+                        col = "#22C55E" if near else "#F1F5F9"
+                        bdr = "border-color:#22C55E;background:rgba(34,197,94,0.10);" if near else ""
                         val_s = f"{val:.1f} ({diff:.1f})"
                     else:
-                        col, bdr, val_s = "#E2E8F0", "", f"{val:.1f}"
+                        col, bdr, val_s = "#F1F5F9", "", f"{val:.1f}"
                     items_html.append(
-                        f"<div class='vg-matrix-item' style='{bdr}'><span style='color:#FFFFFF;font-weight:800;'>{lvl}</span><span style='color:{col};'>{val_s}</span></div>"
+                        f"<div class='it-matrix-item' style='{bdr}'><span style='color:#94A3B8;font-weight:700;'>{lvl}</span><span style='color:{col};'>{val_s}</span></div>"
                     )
                 st.markdown(
                     f"""
-                    <div class="vg-glass-panel" style="margin-bottom:6px;">
-                        <div class="vg-panel-hdr">
+                    <div class="it-card" style="margin-bottom:8px;">
+                        <div class="it-panel-hdr">
                             <span>V19 AUTO-MATRIX LEVELS</span>
-                            <span style="color:#00F5FF;">ZONE ±{snap['zone_buffer']}</span>
+                            <span style="font-family:'JetBrains Mono',monospace;color:#22C55E;">ZONE ±{snap['zone_buffer']}</span>
                         </div>
-                        <div class="vg-matrix-grid">{''.join(items_html)}</div>
+                        <div class="it-matrix-grid">{''.join(items_html)}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -3340,18 +3394,18 @@ def render_single_frame_cockpit():
                 sn_items = []
                 for lvl in ["R3", "R2", "R1", "PIV", "S1", "S2", "S3"]:
                     val = sn_lvls.get(lvl, 0.0)
-                    col = "#FF3B5C" if lvl.startswith("R") else ("#00FF88" if lvl.startswith("S") else "#FFE600")
+                    col = "#EF4444" if lvl.startswith("R") else ("#22C55E" if lvl.startswith("S") else "#F59E0B")
                     sn_items.append(
-                        f"<div class='vg-matrix-item'><span style='color:{col};font-weight:800;'>{lvl}</span><span style='color:#FFFFFF;'>{val:.1f}</span></div>"
+                        f"<div class='it-matrix-item'><span style='color:{col};font-weight:700;'>{lvl}</span><span style='color:#F1F5F9;'>{val:.1f}</span></div>"
                     )
                 st.markdown(
                     f"""
-                    <div class="vg-glass-panel">
-                        <div class="vg-panel-hdr">
+                    <div class="it-card">
+                        <div class="it-panel-hdr">
                             <span>SUPERNOVA v3 DAILY PIVOTS</span>
-                            <span style="color:#00FF88;">ACTIVE</span>
+                            <span style="font-family:'JetBrains Mono',monospace;color:#22C55E;">ACTIVE</span>
                         </div>
-                        <div class="vg-matrix-grid">{''.join(sn_items)}</div>
+                        <div class="it-matrix-grid">{''.join(sn_items)}</div>
                     </div>
                     """,
                     unsafe_allow_html=True,
@@ -3360,21 +3414,21 @@ def render_single_frame_cockpit():
     with tab_macro:
         st.markdown(
             f"""
-            <div class="vg-glass-panel" style="margin-bottom:6px;">
-                <div class="vg-panel-hdr">
+            <div class="it-card" style="margin-bottom:8px;">
+                <div class="it-panel-hdr">
                     <span>YAHOO NG LIVE HEADLINE ({snap['news_time']})</span>
                     <span style="color:{snap['news_color']};">{snap['news_impact']}</span>
                 </div>
-                <div style="font-size:11.5px;color:#FFFFFF;">{html_lib.escape(snap['news_title'])}</div>
+                <div style="font-size:13.5px;color:#F1F5F9;font-weight:600;">{html_lib.escape(snap['news_title'])}</div>
             </div>
-            <div class="vg-glass-panel">{sn['macro_html']}</div>
+            <div class="it-card">{sn['macro_html']}</div>
             """,
             unsafe_allow_html=True,
         )
 
     with tab_logs:
         log_lines = "\n".join(html_lib.escape(line) for line in snap["logs"]) if snap["logs"] else "No logs yet."
-        st.markdown(f"<div class='vg-log-box'>{log_lines}</div>", unsafe_allow_html=True)
+        st.markdown(f"<div class='it-log-box'>{log_lines}</div>", unsafe_allow_html=True)
 
         dl1, dl2 = st.columns(2, gap="small")
         j_path = (
@@ -3414,11 +3468,11 @@ def render_single_frame_cockpit():
             else:
                 st.caption("Futures Log CSV: No ticks logged today yet.")
 
-    # COMPACT SINGLE-LINE BOTTOM FOOTER BAR
+    # SLIM INSTITUTIONAL FOOTER BAR
     lvls = sn["all_levels"]
     piv = lvls.get("PIV", 0.0)
     if piv <= 0:
-        piv_txt = f"PIVOTS: {sn['pivot_error'] or 'STANDBY'}"[:52]
+        piv_txt = f"PIVOTS: {sn['pivot_error'] or 'STANDBY'}"[:50]
     elif ltp_val > 0 and ltp_val < lvls.get("S1", 0) and lvls.get("S2", 0) > 0:
         piv_txt = f"PIVOTS » S1:{lvls['S1']:.1f} · S2:{lvls['S2']:.1f} · S3:{lvls['S3']:.1f}"
     elif ltp_val > 0 and ltp_val > lvls.get("R1", 0) and lvls.get("R2", 0) > 0:
@@ -3426,14 +3480,22 @@ def render_single_frame_cockpit():
     else:
         piv_txt = f"PIVOTS » R1:{lvls['R1']:.1f} · PIV:{piv:.1f} · S1:{lvls['S1']:.1f}"
 
-    feed_dot = "🟢 FEED: LIVE" if (any_live and not (d and d.get("stale"))) else ("🔴 FEED: STALE" if (d and d.get("stale")) else "⚪ FEED: STANDBY")
+    if any_live and not (d and d.get("stale")):
+        feed_html = "<span style='color:#22C55E;'>● FEED: MCX LIVE · 1s</span>"
+    elif d and d.get("stale"):
+        feed_html = "<span style='color:#EF4444;'>● FEED: STALE</span>"
+    else:
+        feed_html = "<span style='color:#94A3B8;'>● FEED: STANDBY</span>"
+
+    voice_txt = "ACTIVE" if voice_enabled else "MUTED"
+    voice_col = "#22C55E" if voice_enabled else "#94A3B8"
 
     st.markdown(
         f"""
-        <div class="vg-footer-bar">
-            <span style="color:#E2E8F0;font-weight:700;">{html_lib.escape(piv_txt)}</span>
-            <span style="color:{sn['news_col']};">{html_lib.escape(sn['news_txt'])}</span>
-            <span style="color:#00F5FF;font-weight:700;">{feed_dot}</span>
+        <div class="it-footer-bar">
+            <span>{feed_html}</span>
+            <span style="color:#CBD5E1;">{html_lib.escape(piv_txt)}</span>
+            <span style="color:#94A3B8;">VOICE ALERTS: <b style="color:{voice_col};">{voice_txt}</b></span>
         </div>
         """,
         unsafe_allow_html=True,
