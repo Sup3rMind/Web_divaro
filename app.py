@@ -195,38 +195,34 @@ st.markdown(
             opacity: 1 !important;
         }
 
-        /* --- SELECTBOX (DARK MATTE CHARCOAL, INCLUDING DISABLED STATE) --- */
-        div[data-testid="stSelectbox"] div[data-baseweb="select"],
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div,
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] [aria-disabled="true"],
-        div[data-testid="stSelectbox"] [data-baseweb="select"] *,
-        div[data-testid="stSelectbox"] [data-baseweb="base-input"] {
+        /* --- SELECTBOX (DARK MATTE CHARCOAL FOR STREAMLIT 1.68+, ACTIVE & DISABLED) --- */
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div,
+        [data-testid="stSelectbox"] [data-baseweb="base-input"],
+        [data-testid="stSelectbox"] [role="combobox"] {
             background-color: #0D131A !important;
             background: #0D131A !important;
+            border: 1px solid #2A384C !important;
             border-radius: 8px !important;
             min-height: 40px !important;
-            height: 40px !important;
+            color: #F1F5F9 !important;
             opacity: 1 !important;
         }
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div {
-            border: 1px solid #2A384C !important;
-            padding-top: 0 !important;
-            padding-bottom: 0 !important;
-        }
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] > div > div,
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] span,
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] input {
-            background: #0D131A !important;
-            background-color: #0D131A !important;
+        [data-testid="stSelectbox"] [data-baseweb="select"] div,
+        [data-testid="stSelectbox"] [data-baseweb="select"] span,
+        [data-testid="stSelectbox"] [data-baseweb="select"] input {
+            background-color: transparent !important;
             color: #F1F5F9 !important;
             -webkit-text-fill-color: #F1F5F9 !important;
             font-family: "JetBrains Mono", monospace !important;
             font-weight: 600 !important;
             font-size: 13.5px !important;
         }
-        div[data-testid="stSelectbox"] div[data-baseweb="select"] svg {
+        [data-testid="stSelectbox"] [data-baseweb="select"] > div {
+            background-color: #0D131A !important;
+        }
+        [data-testid="stSelectbox"] svg {
             fill: #94A3B8 !important;
-            background: transparent !important;
+            color: #94A3B8 !important;
         }
         div[data-baseweb="popover"],
         div[data-baseweb="popover"] ul[role="listbox"] {
@@ -317,9 +313,10 @@ st.markdown(
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 14.5px;
+            gap: 12px;
+            font-size: 14px;
             font-weight: 800;
-            letter-spacing: 0.45px;
+            letter-spacing: 0.4px;
             border-width: 1px;
             border-style: solid;
         }
@@ -602,7 +599,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v7_0_institutional_terminal"
+HUB_BUILD_VER = "v7_1_html_fix"
 
 
 def now_ist() -> datetime.datetime:
@@ -3173,92 +3170,81 @@ def render_single_frame_cockpit():
     # UNIFIED HERO CARD (ALL CRITICAL INFO IN ONE CLEAN BOX)
     # =========================================================
     st.markdown(
-        f"""
-        <div class="it-card">
-            <div class="it-conf-banner" style="color:{conf_col};background:{conf_bg};border-color:{conf_bdr};">
-                <span>{html_lib.escape(conf_txt)}</span>
-                <span style="font-size:11px;font-family:'JetBrains Mono',monospace;opacity:0.9;">2-ENGINE SYNC</span>
-            </div>
-
-            <div class="it-metrics-grid">
-                <div class="it-metric-cell">
-                    <div class="it-m-lbl">LTP</div>
-                    <div class="it-m-val" style="color:{ltp_col};">{ltp_txt}</div>
-                    <div class="it-m-sub" style="color:{ltp_col};">{html_lib.escape(ltp_sub)}</div>
-                </div>
-                <div class="it-metric-cell">
-                    <div class="it-m-lbl">VWAP</div>
-                    <div class="it-m-val" style="color:#F1F5F9;">{vwap_txt}</div>
-                    <div class="it-m-sub">{html_lib.escape(z_sub)}</div>
-                </div>
-                <div class="it-metric-cell">
-                    <div class="it-m-lbl">BASIS</div>
-                    <div class="it-m-val" style="color:{basis_col};">{basis_txt}</div>
-                    <div class="it-m-sub">MCX vs Implied</div>
-                </div>
-                <div class="it-metric-cell">
-                    <div class="it-m-lbl">COMEX NG</div>
-                    <div class="it-m-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
-                    <div class="it-m-sub">Global Benchmark</div>
-                </div>
-                <div class="it-metric-cell">
-                    <div class="it-m-lbl">VIRTUAL PnL</div>
-                    <div class="it-m-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
-                    <div class="it-m-sub">{html_lib.escape(sn_sl_sub)}</div>
-                </div>
-            </div>
-
-            <div class="it-section-title">
-                <span>DUAL FLOW &amp; MARKET MOMENTUM</span>
-                <span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">ATR 0.8 · ZONE ±1.5</span>
-            </div>
-
-            <div class="it-flow-group">
-                <div>
-                    <div class="it-flow-row-hdr">
-                        <span style="color:#CBD5E1;">V19 FLOW</span>
-                        <span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{v19_pcr:.2f} ({v19_flow_pct}% {v19_flow_dir_lbl})</span>
-                    </div>
-                    <div class="it-flow-track">
-                        <div class="it-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_col};"></div>
-                    </div>
-                </div>
-                <div>
-                    <div class="it-flow-row-hdr">
-                        <span style="color:#CBD5E1;">FLOW BIAS</span>
-                        <span style="font-family:'JetBrains Mono',monospace;color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</span>
-                    </div>
-                    <div class="it-flow-track">
-                        <div class="it-flow-fill" style="width:{sn_flow_bar_pct}%;background:{sn_flow_bar_col};"></div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="it-pills-bar">
-                <div class="it-pill-wrap">{v19_pills_html}</div>
-                {v19_warn_html}
-            </div>
-
-            <div class="it-signal-strip">
-                <div class="it-sig-col">
-                    <div class="it-sig-main" style="color:{snap['raw_col']};">
-                        <span style="color:#94A3B8;font-size:13px;font-weight:700;">V19:</span> {html_lib.escape(str(snap['raw_sig']))}
-                    </div>
-                    <div class="it-sig-sub">
-                        OI FLOW: <span style="color:{sn_oi_col};font-weight:700;">{html_lib.escape(sn_oi_txt)}</span>
-                    </div>
-                </div>
-                <div class="it-sig-col it-sig-col-right">
-                    <div class="it-sig-main" style="color:{sn_trend_col};">
-                        <span style="color:#94A3B8;font-size:13px;font-weight:700;">SN v3:</span> {html_lib.escape(sn_trend_txt)}
-                    </div>
-                    <div class="it-sig-sub">
-                        RADAR: <span style="color:{sn_radar_col};font-weight:700;">{html_lib.escape(str(sn_radar_txt))}</span>
-                    </div>
-                </div>
-            </div>
-        </div>
-        """,
+        f"""<div class="it-card">
+<div class="it-conf-banner" style="color:{conf_col};background:{conf_bg};border-color:{conf_bdr};">
+<span>{html_lib.escape(conf_txt)}</span>
+<span style="font-size:11px;font-family:'JetBrains Mono',monospace;opacity:0.9;flex-shrink:0;white-space:nowrap;">2-ENGINE SYNC</span>
+</div>
+<div class="it-metrics-grid">
+<div class="it-metric-cell">
+<div class="it-m-lbl">LTP</div>
+<div class="it-m-val" style="color:{ltp_col};">{ltp_txt}</div>
+<div class="it-m-sub" style="color:{ltp_col};">{html_lib.escape(ltp_sub)}</div>
+</div>
+<div class="it-metric-cell">
+<div class="it-m-lbl">VWAP</div>
+<div class="it-m-val" style="color:#F1F5F9;">{vwap_txt}</div>
+<div class="it-m-sub">{html_lib.escape(z_sub)}</div>
+</div>
+<div class="it-metric-cell">
+<div class="it-m-lbl">BASIS</div>
+<div class="it-m-val" style="color:{basis_col};">{basis_txt}</div>
+<div class="it-m-sub">MCX vs Implied</div>
+</div>
+<div class="it-metric-cell">
+<div class="it-m-lbl">COMEX NG</div>
+<div class="it-m-val" style="color:{sn['global_col']};">{html_lib.escape(gl_txt)}</div>
+<div class="it-m-sub">Global Benchmark</div>
+</div>
+<div class="it-metric-cell">
+<div class="it-m-lbl">VIRTUAL PnL</div>
+<div class="it-m-val" style="color:{sn_pnl_col};">{html_lib.escape(sn_pnl_txt)}</div>
+<div class="it-m-sub">{html_lib.escape(sn_sl_sub)}</div>
+</div>
+</div>
+<div class="it-section-title">
+<span>DUAL FLOW &amp; MARKET MOMENTUM</span>
+<span style="font-family:'JetBrains Mono',monospace;color:#CBD5E1;">ATR 0.8 · ZONE ±1.5</span>
+</div>
+<div class="it-flow-group">
+<div>
+<div class="it-flow-row-hdr">
+<span style="color:#CBD5E1;">V19 FLOW</span>
+<span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{v19_pcr:.2f} ({v19_flow_pct}% {v19_flow_dir_lbl})</span>
+</div>
+<div class="it-flow-track">
+<div class="it-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_col};"></div>
+</div>
+</div>
+<div>
+<div class="it-flow-row-hdr">
+<span style="color:#CBD5E1;">FLOW BIAS</span>
+<span style="font-family:'JetBrains Mono',monospace;color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</span>
+</div>
+<div class="it-flow-track">
+<div class="it-flow-fill" style="width:{sn_flow_bar_pct}%;background:{sn_flow_bar_col};"></div>
+</div>
+</div>
+</div>
+<div class="it-pills-bar">
+<div class="it-pill-wrap">{v19_pills_html}</div>
+{v19_warn_html}
+</div>
+<div class="it-signal-strip">
+<div class="it-sig-col">
+<div class="it-sig-main" style="color:{snap['raw_col']};">
+<span style="color:#94A3B8;font-size:13px;font-weight:700;">V19:</span> {html_lib.escape(str(snap['raw_sig']))}
+</div>
+<div class="it-sig-sub">OI FLOW: <span style="color:{sn_oi_col};font-weight:700;">{html_lib.escape(sn_oi_txt)}</span></div>
+</div>
+<div class="it-sig-col it-sig-col-right">
+<div class="it-sig-main" style="color:{sn_trend_col};">
+<span style="color:#94A3B8;font-size:13px;font-weight:700;">SN v3:</span> {html_lib.escape(sn_trend_txt)}
+</div>
+<div class="it-sig-sub">RADAR: <span style="color:{sn_radar_col};font-weight:700;">{html_lib.escape(str(sn_radar_txt))}</span></div>
+</div>
+</div>
+</div>""",
         unsafe_allow_html=True,
     )
 
