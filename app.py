@@ -396,15 +396,17 @@ st.markdown(
             font-variant-numeric: tabular-nums;
         }
         .it-flow-track {
-            height: 9px;
+            height: 10px;
             border-radius: 999px;
-            background: #1A2330;
+            background: #EF4444;
             overflow: hidden;
+            display: flex;
         }
         .it-flow-fill {
             height: 100%;
-            border-radius: 999px;
+            background: #22C55E;
             transition: width 0.25s ease;
+            border-right: 1.5px solid #000000;
         }
 
         /* --- CHECKLIST PILLS + EARLY WARNING --- */
@@ -709,7 +711,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v7_2_accuracy_ledger"
+HUB_BUILD_VER = "v7_3_split_green_red_bars"
 
 
 def now_ist() -> datetime.datetime:
@@ -3487,12 +3489,17 @@ def render_single_frame_cockpit():
     basis_txt = "--" if basis_val is None else f"{basis_val:+.1f}%"
     basis_col = "#22C55E" if (basis_val is not None and basis_val >= 0) else ("#EF4444" if basis_val is not None else "#CBD5E1")
 
-    # V19 Flow Data (Solid Bull Green / Bear Red sync)
+    # V19 Flow Data (Exact Dual-Color Split Bar: Green Bull % Left + Red Bear % Right)
     v19_pcr = float(snap["pcr_val"])
-    v19_is_bull = v19_pcr >= 1.0
-    v19_flow_col = "#22C55E" if v19_is_bull else "#EF4444"
-    v19_flow_pct = int(round(snap["pcr_bar_val"] * 100))
-    v19_flow_dir_lbl = "BULL" if v19_is_bull else "BEAR"
+    v19_bull_pct = max(0, min(100, int(round(snap["pcr_bar_val"] * 100))))
+    v19_bear_pct = 100 - v19_bull_pct
+    if v19_pcr >= 1.2:
+        v19_flow_col = "#22C55E"
+    elif v19_pcr <= 0.8:
+        v19_flow_col = "#EF4444"
+    else:
+        v19_flow_col = "#F1F5F9"
+    v19_flow_txt = f"{v19_pcr:.2f} · {v19_bull_pct}% BULL / {v19_bear_pct}% BEAR"
 
     def _pill(ok: bool, label: str) -> str:
         if ok:
@@ -3525,8 +3532,8 @@ def render_single_frame_cockpit():
     sn_radar_txt, sn_radar_col = sn["sys_msg"], sn["sys_col"]
     sn_conf_val = 0
     sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#94A3B8"
-    sn_flow_txt, sn_flow_col = "1.00 (50% NEUT)", "#CBD5E1"
-    sn_flow_bar_pct, sn_flow_bar_col = 50, "#64748B"
+    sn_flow_txt, sn_flow_col = "1.00 · 50% BULL / 50% BEAR", "#F1F5F9"
+    sn_flow_bull_pct = 50
     sn_pnl_txt, sn_pnl_col, sn_sl_sub = "₹0", "#F1F5F9", "No active pos"
     sn_insight, sn_insight_col = "Market choppy — wait for clear trend alignment.", "#CBD5E1"
 
@@ -3549,20 +3556,18 @@ def render_single_frame_cockpit():
             else:
                 sn_oi_col = "#CBD5E1"
 
-            # Flow Bias % (synced Bull Green / Bear Red)
+            # Flow Bias % (Exact Dual-Color Split Bar: Bull % Green Left + Bear % Red Right)
             sn_pcr = float(d.get("pcr", 1.0) or 1.0)
-            bull_p = int(d.get("bull_prob", 50))
-            bear_p = int(d.get("bear_prob", 50))
-            if bull_p >= bear_p:
-                sn_flow_txt = f"{sn_pcr:.2f} ({bull_p}% BULL)"
+            bull_p = max(0, min(100, int(d.get("bull_prob", 50))))
+            bear_p = 100 - bull_p
+            sn_flow_bull_pct = bull_p
+            sn_flow_txt = f"{sn_pcr:.2f} · {bull_p}% BULL / {bear_p}% BEAR"
+            if bull_p > 50:
                 sn_flow_col = "#22C55E"
-                sn_flow_bar_pct = bull_p
-                sn_flow_bar_col = "#22C55E"
-            else:
-                sn_flow_txt = f"{sn_pcr:.2f} ({bear_p}% BEAR)"
+            elif bear_p > 50:
                 sn_flow_col = "#EF4444"
-                sn_flow_bar_pct = bear_p
-                sn_flow_bar_col = "#EF4444"
+            else:
+                sn_flow_col = "#F1F5F9"
 
             # Virtual PnL + SL
             sn_pnl_txt = f"{d['pnl']:+,.0f}" if d["pnl"] != 0 else "₹0"
@@ -3650,10 +3655,10 @@ def render_single_frame_cockpit():
 <div>
 <div class="it-flow-row-hdr">
 <span style="color:#CBD5E1;">V19 FLOW</span>
-<span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{v19_pcr:.2f} ({v19_flow_pct}% {v19_flow_dir_lbl})</span>
+<span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{html_lib.escape(v19_flow_txt)}</span>
 </div>
 <div class="it-flow-track">
-<div class="it-flow-fill" style="width:{v19_flow_pct}%;background:{v19_flow_col};"></div>
+<div class="it-flow-fill" style="width:{v19_bull_pct}%;"></div>
 </div>
 </div>
 <div>
@@ -3662,7 +3667,7 @@ def render_single_frame_cockpit():
 <span style="font-family:'JetBrains Mono',monospace;color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</span>
 </div>
 <div class="it-flow-track">
-<div class="it-flow-fill" style="width:{sn_flow_bar_pct}%;background:{sn_flow_bar_col};"></div>
+<div class="it-flow-fill" style="width:{sn_flow_bull_pct}%;"></div>
 </div>
 </div>
 </div>
