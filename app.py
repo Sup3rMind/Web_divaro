@@ -390,23 +390,26 @@ st.markdown(
             display: flex;
             justify-content: space-between;
             align-items: center;
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 5px;
+            font-family: "JetBrains Mono", Consolas, monospace;
+            font-size: 15.5px;
+            font-weight: 800;
+            letter-spacing: 0.35px;
+            margin-bottom: 6px;
             font-variant-numeric: tabular-nums;
         }
         .it-flow-track {
-            height: 10px;
-            border-radius: 999px;
-            background: #EF4444;
+            height: 7px;
+            border-radius: 3px;
+            background: #FF3131;
             overflow: hidden;
             display: flex;
+            box-shadow: none;
         }
         .it-flow-fill {
             height: 100%;
-            background: #22C55E;
-            transition: width 0.25s ease;
-            border-right: 1.5px solid #000000;
+            background: #39FF14;
+            transition: width 0.2s linear;
+            border-right: 2px solid #000000;
         }
 
         /* --- CHECKLIST PILLS + EARLY WARNING --- */
@@ -711,7 +714,7 @@ CONF_MIN = 60
 SIGNAL_COOLDOWN_SEC = 180
 ATR_MIN = 0.02
 
-HUB_BUILD_VER = "v7_3_split_green_red_bars"
+HUB_BUILD_VER = "v7_4_sharp_flow_sync"
 
 
 def now_ist() -> datetime.datetime:
@@ -2933,7 +2936,7 @@ class SharedAngelHub:
             if missing:
                 msg = f"Missing credentials: {', '.join(missing)}"
                 self.v19.write_log(msg)
-                if which == "sn":
+                if which in ("sn", "both"):
                     self.sn._emit_sys(f"MISSING {missing[0]}", "#EF4444")
                 return
 
@@ -2986,12 +2989,12 @@ class SharedAngelHub:
         try:
             if abort():
                 return
-            if which == "v19" and self.want_v19:
+            if which in ("v19", "both") and self.want_v19:
                 self.v19.init_with_session(
                     self.smart_api, self.token, self.symbol,
                     backfill_candles=self.cached_3m_candles, should_abort=abort,
                 )
-            elif which == "sn" and self.want_sn:
+            if which in ("sn", "both") and self.want_sn and not abort():
                 self.sn.init_with_session(
                     self.smart_api, self.api_key, self.jwt_token, self.token, self.symbol, self.label,
                     backfill_candles=self.cached_3m_candles, should_abort=abort,
@@ -2999,10 +3002,10 @@ class SharedAngelHub:
         except Exception as e:
             self.v19.write_log(f"Attach Error ({which}): {e}")
             with self.lock:
-                if which == "v19":
+                if which in ("v19", "both"):
                     self.want_v19 = False
                     self.v19.is_connecting = False
-                elif which == "sn":
+                if which in ("sn", "both"):
                     self.want_sn = False
                     self.sn.is_connecting = False
 
@@ -3489,17 +3492,20 @@ def render_single_frame_cockpit():
     basis_txt = "--" if basis_val is None else f"{basis_val:+.1f}%"
     basis_col = "#22C55E" if (basis_val is not None and basis_val >= 0) else ("#EF4444" if basis_val is not None else "#CBD5E1")
 
-    # V19 Flow Data (Exact Dual-Color Split Bar: Green Bull % Left + Red Bear % Right)
+    # V19 Flow Data (Sharp Dual-Color Split Bar + Full Font Color Sync: Bull=#39FF14, Bear=#FF3131, Neutral=#FFFFFF)
     v19_pcr = float(snap["pcr_val"])
     v19_bull_pct = max(0, min(100, int(round(snap["pcr_bar_val"] * 100))))
     v19_bear_pct = 100 - v19_bull_pct
     if v19_pcr >= 1.2:
-        v19_flow_col = "#22C55E"
+        v19_flow_col = "#39FF14"
+        v19_flow_state = "BULLISH"
     elif v19_pcr <= 0.8:
-        v19_flow_col = "#EF4444"
+        v19_flow_col = "#FF3131"
+        v19_flow_state = "BEARISH"
     else:
-        v19_flow_col = "#F1F5F9"
-    v19_flow_txt = f"{v19_pcr:.2f} · {v19_bull_pct}% BULL / {v19_bear_pct}% BEAR"
+        v19_flow_col = "#FFFFFF"
+        v19_flow_state = "NEUTRAL"
+    v19_flow_txt = f"{v19_pcr:.2f} · {v19_flow_state} ({v19_bull_pct}% / {v19_bear_pct}%)"
 
     def _pill(ok: bool, label: str) -> str:
         if ok:
@@ -3532,7 +3538,7 @@ def render_single_frame_cockpit():
     sn_radar_txt, sn_radar_col = sn["sys_msg"], sn["sys_col"]
     sn_conf_val = 0
     sn_oi_txt, sn_oi_col = "NEUTRAL (--%)", "#94A3B8"
-    sn_flow_txt, sn_flow_col = "1.00 · 50% BULL / 50% BEAR", "#F1F5F9"
+    sn_flow_txt, sn_flow_col = "1.00 · NEUTRAL (50% / 50%)", "#FFFFFF"
     sn_flow_bull_pct = 50
     sn_pnl_txt, sn_pnl_col, sn_sl_sub = "₹0", "#F1F5F9", "No active pos"
     sn_insight, sn_insight_col = "Market choppy — wait for clear trend alignment.", "#CBD5E1"
@@ -3556,18 +3562,20 @@ def render_single_frame_cockpit():
             else:
                 sn_oi_col = "#CBD5E1"
 
-            # Flow Bias % (Exact Dual-Color Split Bar: Bull % Green Left + Bear % Red Right)
+            # Flow Bias (Exact SuperNova pcr_val sync: >=1.05 Bullish Green, <=0.95 Bearish Red, else Neutral White)
             sn_pcr = float(d.get("pcr", 1.0) or 1.0)
-            bull_p = max(0, min(100, int(d.get("bull_prob", 50))))
-            bear_p = 100 - bull_p
-            sn_flow_bull_pct = bull_p
-            sn_flow_txt = f"{sn_pcr:.2f} · {bull_p}% BULL / {bear_p}% BEAR"
-            if bull_p > 50:
-                sn_flow_col = "#22C55E"
-            elif bear_p > 50:
-                sn_flow_col = "#EF4444"
+            sn_flow_bull_pct = max(0, min(100, int(round(((sn_pcr - 0.2) / 1.6) * 100.0))))
+            sn_flow_bear_pct = 100 - sn_flow_bull_pct
+            if sn_pcr >= 1.05:
+                sn_flow_col = "#39FF14"
+                sn_flow_state = "BULLISH"
+            elif sn_pcr <= 0.95:
+                sn_flow_col = "#FF3131"
+                sn_flow_state = "BEARISH"
             else:
-                sn_flow_col = "#F1F5F9"
+                sn_flow_col = "#FFFFFF"
+                sn_flow_state = "NEUTRAL"
+            sn_flow_txt = f"{sn_pcr:.2f} · {sn_flow_state} ({sn_flow_bull_pct}% / {sn_flow_bear_pct}%)"
 
             # Virtual PnL + SL
             sn_pnl_txt = f"{d['pnl']:+,.0f}" if d["pnl"] != 0 else "₹0"
@@ -3653,18 +3661,18 @@ def render_single_frame_cockpit():
 </div>
 <div class="it-flow-group">
 <div>
-<div class="it-flow-row-hdr">
-<span style="color:#CBD5E1;">V19 FLOW</span>
-<span style="font-family:'JetBrains Mono',monospace;color:{v19_flow_col};">{html_lib.escape(v19_flow_txt)}</span>
+<div class="it-flow-row-hdr" style="color:{v19_flow_col};">
+<span>V19 FLOW</span>
+<span>{html_lib.escape(v19_flow_txt)}</span>
 </div>
 <div class="it-flow-track">
 <div class="it-flow-fill" style="width:{v19_bull_pct}%;"></div>
 </div>
 </div>
 <div>
-<div class="it-flow-row-hdr">
-<span style="color:#CBD5E1;">FLOW BIAS</span>
-<span style="font-family:'JetBrains Mono',monospace;color:{sn_flow_col};">{html_lib.escape(sn_flow_txt)}</span>
+<div class="it-flow-row-hdr" style="color:{sn_flow_col};">
+<span>FLOW BIAS</span>
+<span>{html_lib.escape(sn_flow_txt)}</span>
 </div>
 <div class="it-flow-track">
 <div class="it-flow-fill" style="width:{sn_flow_bull_pct}%;"></div>
@@ -3700,11 +3708,15 @@ def render_single_frame_cockpit():
 
     with tab_depth:
         if d and not d.get("is_initializing"):
+            def _to_lots(qty):
+                q = int(qty or 0)
+                return q // NG_LOT_SIZE if (q >= NG_LOT_SIZE and q % NG_LOT_SIZE == 0) else q
+
             bids = d.get("bids") or []
             asks = d.get("asks") or []
-            tot_b = sum(b.get("quantity", 0) for b in bids[:5])
-            tot_a = sum(a.get("quantity", 0) for a in asks[:5])
-            max_q = max([b.get("quantity", 0) for b in bids[:5]] + [a.get("quantity", 0) for a in asks[:5]] + [1])
+            tot_b = sum(_to_lots(b.get("quantity", 0)) for b in bids[:5])
+            tot_a = sum(_to_lots(a.get("quantity", 0)) for a in asks[:5])
+            max_q = max([_to_lots(b.get("quantity", 0)) for b in bids[:5]] + [_to_lots(a.get("quantity", 0)) for a in asks[:5]] + [1])
             b_pct = int(round((tot_b / max(1, tot_b + tot_a)) * 100))
             a_pct = 100 - b_pct
             best_b = (bids[0]["price"] / 100.0) if bids else 0.0
@@ -3713,10 +3725,10 @@ def render_single_frame_cockpit():
 
             depth_rows = ""
             for i in range(5):
-                bq = bids[i]["quantity"] if i < len(bids) else 0
+                bq = _to_lots(bids[i]["quantity"]) if i < len(bids) else 0
                 bp = bids[i]["price"] / 100.0 if i < len(bids) else 0.0
                 ap = asks[i]["price"] / 100.0 if i < len(asks) else 0.0
-                aq = asks[i]["quantity"] if i < len(asks) else 0
+                aq = _to_lots(asks[i]["quantity"]) if i < len(asks) else 0
                 bw = int(round((bq / max_q) * 100))
                 aw = int(round((aq / max_q) * 100))
                 depth_rows += (
